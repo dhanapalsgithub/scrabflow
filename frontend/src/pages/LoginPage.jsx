@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate, Navigate } from "react-router-dom";
-import { AlertCircle, ArrowRight, Loader2, Leaf, Truck, Building2 } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, Leaf, Truck, Building2, ShieldCheck, FileText, RotateCcw } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { formatApiError } from "@/lib/api";
 import { ROLE_LABELS } from "@/lib/menu";
 import { inputCls } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { UiSelect } from "@/components/reloop/Fields";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const HIGHLIGHTS = [
   { icon: Leaf, text: "Sell household & industrial scrap at transparent rates" },
@@ -106,10 +107,43 @@ export default function LoginPage() {
             ))}
           </ul>
         </div>
-        <p className="font-mono text-xs text-slate-500">Chennai · Madurai · Coimbatore</p>
+        <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-400">
+          <span>Chennai · Madurai · Coimbatore</span>
+          <span>·</span>
+          <PolicyModal title="Terms of Use" icon={FileText}>
+            <div className="space-y-4 text-sm text-slate-600">
+              <h4 className="font-bold text-slate-900">1. Acceptance of Terms</h4>
+              <p>By registering or using ReLoop for scrap collection, recycling, and waste management services, you agree to comply with Indian environmental regulations, Solid Waste Management Rules, and our operational guidelines.</p>
+              <h4 className="font-bold text-slate-900">2. User Responsibilities</h4>
+              <p>Users must ensure that scrap materials provided for pickup are legally owned, free from hazardous biomedical or explosive contamination, and properly segregated as per municipal norms.</p>
+              <h4 className="font-bold text-slate-900">3. Pricing & Settlements</h4>
+              <p>Scrap rates are updated dynamically based on market benchmarks. Payments and service fee settlements are executed securely via cash, UPI, or Razorpay gateways upon weight verification.</p>
+            </div>
+          </PolicyModal>
+          <PolicyModal title="Privacy Policy" icon={ShieldCheck}>
+            <div className="space-y-4 text-sm text-slate-600">
+              <h4 className="font-bold text-slate-900">1. Data Collection</h4>
+              <p>We collect necessary contact information, addresses, and KYC documents (for delivery partners) strictly to facilitate verified scrap logistics and regulatory compliance.</p>
+              <h4 className="font-bold text-slate-9005">2. Data Security</h4>
+              <p>All personal and transactional records are encrypted in transit and at rest. We do not sell or share user data with third-party marketers.</p>
+              <h4 className="font-bold text-slate-900">3. Compliance</h4>
+              <p>Our data handling adheres to the Information Technology Act and applicable data protection frameworks in India.</p>
+            </div>
+          </PolicyModal>
+          <PolicyModal title="Return & Cancellation Policy" icon={RotateCcw}>
+            <div className="space-y-4 text-sm text-slate-600">
+              <h4 className="font-bold text-slate-900">1. Order Cancellation</h4>
+              <p>Customers may cancel pickup requests free of charge while the order status is in 'Pending' or 'Accepted' state prior to partner dispatch.</p>
+              <h4 className="font-bold text-slate-900">2. Returns & Disputes</h4>
+              <p>Once scrap is weighed, collected, and marked 'Completed', returns or weight disputes must be raised within 24 hours through authorized delivery partners or zone supervisors.</p>
+              <h4 className="font-bold text-slate-900">3. Refunds</h4>
+              <p>Service fee refunds for cancelled or disputed orders are processed back to the original payment source within 5-7 business days.</p>
+            </div>
+          </PolicyModal>
+        </div>
       </aside>
 
-      <main className="flex items-center justify-center bg-[#f4f6f9] px-5 py-12">
+      <main className="flex flex-col items-center justify-center bg-[#f4f6f9] px-5 py-12">
         <form onSubmit={submit} data-testid="login-form" className="rise w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
           <div className="mb-6 flex flex-col items-center text-center">
             <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl">
@@ -145,7 +179,54 @@ export default function LoginPage() {
             Don't have an account? <Link to="/register" className="font-semibold text-emerald-600 hover:underline">Sign up</Link>
           </p>
         </form>
+
+        <div className="mt-6 flex flex-wrap justify-center gap-4 text-xs font-medium text-slate-500 lg:hidden">
+          <PolicyModal title="Terms of Use" icon={FileText}>
+            <div className="space-y-4 text-sm text-slate-600">
+              <h4 className="font-bold text-slate-900">1. Acceptance of Terms</h4>
+              <p>By registering or using ReLoop for scrap collection, recycling, and waste management services, you agree to comply with Indian environmental regulations, Solid Waste Management Rules, and our operational guidelines.</p>
+              <h4 className="font-bold text-slate-900">2. User Responsibilities</h4>
+              <p>Users must ensure that scrap materials provided for pickup are legally owned, free from hazardous biomedical or explosive contamination, and properly segregated as per municipal norms.</p>
+            </div>
+          </PolicyModal>
+          <PolicyModal title="Privacy Policy" icon={ShieldCheck}>
+            <div className="space-y-4 text-sm text-slate-600">
+              <h4 className="font-bold text-slate-900">1. Data Collection</h4>
+              <p>We collect necessary contact information, addresses, and KYC documents (for delivery partners) strictly to facilitate verified scrap logistics and regulatory compliance.</p>
+              <h4 className="font-bold text-slate-900">2. Data Security</h4>
+              <p>All personal and transactional records are encrypted in transit and at rest. We do not sell or share user data with third-party marketers.</p>
+            </div>
+          </PolicyModal>
+          <PolicyModal title="Return Policy" icon={RotateCcw}>
+            <div className="space-y-4 text-sm text-slate-600">
+              <h4 className="font-bold text-slate-900">1. Cancellation</h4>
+              <p>Customers may cancel pickup requests free of charge while the order status is in 'Pending' or 'Accepted' state.</p>
+              <h4 className="font-bold text-slate-900">2. Returns & Disputes</h4>
+              <p>Once scrap is weighed and marked 'Completed', returns or weight disputes must be raised within 24 hours.</p>
+            </div>
+          </PolicyModal>
+        </div>
       </main>
     </div>
+  );
+}
+
+function PolicyModal({ title, icon: Icon, children }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button type="button" className="inline-flex items-center gap-1 hover:text-emerald-600 hover:underline">
+          <Icon className="h-3.5 w-3.5" /> {title}
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[80vh] overflow-y-auto rounded-2xl sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-slate-900">
+            <Icon className="h-5 w-5 text-emerald-600" /> {title}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="mt-2">{children}</div>
+      </DialogContent>
+    </Dialog>
   );
 }
