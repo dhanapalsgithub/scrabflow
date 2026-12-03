@@ -8,6 +8,7 @@ const STATUS_STYLES = {
   "In Progress": "bg-violet-50 text-violet-700 border-violet-200",
   Completed: "bg-emerald-50 text-emerald-700 border-emerald-200",
   Cancelled: "bg-rose-50 text-rose-700 border-rose-200",
+  Returned: "bg-orange-50 text-orange-700 border-orange-200",
   Active: "bg-emerald-50 text-emerald-700 border-emerald-200",
   Maintenance: "bg-amber-50 text-amber-700 border-amber-200",
   Inactive: "bg-slate-100 text-slate-600 border-slate-200",

@@ -39,7 +39,7 @@ db = client[os.environ.get("DB_NAME", "test_database")]
 JWT_SECRET = os.environ.get("JWT_SECRET", "fallback_secret")
 JWT_ALGORITHM = "HS256"
 
-STATUSES = ["Pending", "Accepted", "In Progress", "Completed", "Cancelled"]
+STATUSES = ["Pending", "Accepted", "In Progress", "Completed", "Cancelled", "Returned"]
 MATERIALS = ["Mixed Paper", "Plastics", "E-Waste", "Metals"]
 ROLES = ["admin", "public", "corporate", "partner", "delivery_partner"]
 CUSTOMER_ROLES = ["public", "corporate"]
@@ -171,9 +171,12 @@ class PickupCreate(BaseModel):
 
 
 class StatusUpdate(BaseModel):
-    status: Literal["Pending", "Accepted", "In Progress", "Completed", "Cancelled"]
+    status: Literal["Pending", "Accepted", "In Progress", "Completed", "Cancelled", "Returned"]
     otp: Optional[str] = None
+    reason: Optional[str] = None
     cash_collected: Optional[bool] = None
+    qr_collected: Optional[bool] = None
+    upi_ref: Optional[str] = None
 
 
 class PaymentOrderIn(BaseModel):
@@ -326,16 +329,19 @@ async def can_view_pickup(user: dict, p: dict) -> bool:
             return True
         open_pool = is_verified(user) and (await get_settings()).get("dispatch_mode") != "admin_assign"
         return open_pool and p["status"] == "Pending" and not p.get("assigned_to")
+    if role == "partner":
+        zone = await db.zones.find_one({"city": {"$regex": f"^{re.escape(p['district'])}$", "$options": "i"}}, NO_ID)
+        return bool(zone)
     if role == "admin":
         return in_scope(user, p["district"])
     return True
 
 
 def money_stats(pickups: List[dict]) -> dict:
-    total = sum(p["amount"] for p in pickups if p["status"] != "Cancelled")
+    total = sum(p["amount"] for p in pickups if p["status"] not in ("Cancelled", "Returned"))
     paid = sum(p["amount"] for p in pickups if p["status"] == "Completed")
     pending = sum(p["amount"] for p in pickups if p["status"] in OPEN_STATUSES)
-    kg = sum(p["weight_kg"] for p in pickups if p["status"] != "Cancelled")
+    kg = sum(p["weight_kg"] for p in pickups if p["status"] not in ("Cancelled", "Returned"))
     return {"total": round(total, 2), "paid": round(paid, 2), "pending": round(pending, 2), "kg": round(kg, 2)}
 
 
@@ -345,7 +351,7 @@ def breakdowns(pickups: List[dict], materials=MATERIALS) -> dict:
     by_district = defaultdict(lambda: {"district": "", "kg": 0.0, "amount": 0.0, "orders": 0})
     for p in pickups:
         by_status[p["status"]] = by_status.get(p["status"], 0) + 1
-        if p["status"] == "Cancelled":
+        if p["status"] in ("Cancelled", "Returned"):
             continue
         for it in items_of(p):
             m = by_material.setdefault(it["material"], {"material": it["material"], "kg": 0.0, "amount": 0.0, "orders": 0})
@@ -374,7 +380,7 @@ async def zone_metrics(zones: List[dict]) -> dict:
     return {
         "active_zones": active,
         "total_pickups_mapped": len(mapped),
-        "total_volume_kg": round(sum(p["weight_kg"] for p in mapped if p["status"] != "Cancelled"), 2),
+        "total_volume_kg": round(sum(p["weight_kg"] for p in mapped if p["status"] not in ("Cancelled", "Returned")), 2),
         "hub_status": hub_status,
         "pickups": mapped,
     }
@@ -574,55 +580,103 @@ async def update_status(pickup_id: str, body: StatusUpdate, user: dict = Depends
     pickup = await db.pickups.find_one({"id": pickup_id}, NO_ID)
     if not pickup or not await can_view_pickup(user, pickup):
         raise HTTPException(404, "Pickup not found")
+
     role = user["role"]
+    cur = pickup["status"]
+    nxt = body.status
+    reason = (body.reason or "").strip()
+
+    if nxt in ("Cancelled", "Returned") and not reason:
+        raise HTTPException(400, f"Please provide a reason to mark this order as {nxt}")
+
     if role in CUSTOMER_ROLES:
-        if body.status != "Cancelled" or pickup["status"] != "Pending":
-            raise HTTPException(400, "You can only cancel pickups that are still pending")
+        if nxt == "Cancelled" and cur not in ("Pending", "Accepted"):
+            raise HTTPException(400, "Customers can only cancel Pending or Accepted pickups")
+        elif nxt == "Returned" and cur != "Completed":
+            raise HTTPException(400, "Returns can only be requested for Completed pickups")
+        elif nxt not in ("Cancelled", "Returned"):
+            raise HTTPException(403, "Customers can only cancel or request a return")
+
     elif role == "delivery_partner":
         if not is_verified(user):
             raise HTTPException(403, "Complete your verification before handling pickups")
-        if pickup["status"] in ("Completed", "Cancelled"):
-            raise HTTPException(400, "This order is already finalized")
+        if cur in ("Cancelled", "Returned"):
+            raise HTTPException(400, "This order is already closed")
         if not pickup.get("assigned_to"):
             if (await get_settings()).get("dispatch_mode") == "admin_assign":
                 raise HTTPException(403, "Pickups are assigned by the admin right now")
-            if body.status != "Accepted":
+            if nxt != "Accepted":
                 raise HTTPException(400, "Accept the order first")
         elif pickup["assigned_to"] != user["email"]:
             raise HTTPException(403, "This order is assigned to another partner")
-        elif body.status not in DELIVERY_NEXT.get(pickup["status"], set()):
-            raise HTTPException(400, f"Cannot move from {pickup['status']} to {body.status}")
-        if body.status == "Completed":
+        elif nxt in ("Cancelled", "Returned"):
+            if cur not in ("Accepted", "In Progress", "Completed"):
+                raise HTTPException(400, f"Cannot {nxt.lower()} an order in {cur} state")
+        elif nxt not in DELIVERY_NEXT.get(cur, set()):
+            raise HTTPException(400, f"Cannot move from {cur} to {nxt}")
+
+        if nxt == "Completed":
             if (body.otp or "").strip() != pickup.get("otp"):
                 raise HTTPException(400, "Incorrect OTP. Ask the customer for the 4-digit pickup code.")
-            if pickup.get("payment_method") == "cod" and pickup.get("payment_status") == "pending" and not body.cash_collected:
-                raise HTTPException(400, "Confirm that the cash service fee was collected")
+            fee_due = float(pickup.get("service_fee", 0)) > 0 and pickup.get("payment_status") == "pending"
+            if fee_due and not (body.cash_collected or body.qr_collected):
+                raise HTTPException(400, "Confirm Cash or QR payment collection before completing")
+
+    elif role == "partner":
+        if nxt not in ("Cancelled", "Returned"):
+            raise HTTPException(403, "Zone partners can only cancel or return orders in their zone")
+        if nxt == "Cancelled" and cur not in ("Pending", "Accepted", "In Progress"):
+            raise HTTPException(400, "Only active pickups can be cancelled")
+        if nxt == "Returned" and cur != "Completed":
+            raise HTTPException(400, "Only completed pickups can be marked as returned")
+
     elif role != "admin":
         raise HTTPException(403, "You do not have permission to update pickups")
+
     ts = now_iso()
-    patch = {"status": body.status, "updated_at": ts}
-    note = {"Pending": "Returned to the open pool", "In Progress": "Partner is on the way for pickup",
-            "Completed": f"Scrap collected · ₹{pickup['amount']} settled", "Cancelled": f"Cancelled by {user.get('name', user['email'])}"}.get(body.status, "")
+    patch = {"status": nxt, "updated_at": ts}
+    note = {
+        "Pending": "Returned to the open pool",
+        "In Progress": "Partner is on the way for pickup",
+        "Completed": f"Scrap collected · ₹{pickup['amount']} settled",
+        "Cancelled": f"Cancelled by {user.get('name', user['email'])} ({role}) · Reason: {reason}",
+        "Returned": f"Returned by {user.get('name', user['email'])} ({role}) · Reason: {reason}",
+    }.get(nxt, "")
+
     if role == "delivery_partner" and not pickup.get("assigned_to"):
         patch.update(assignee_fields(user))
-    if body.status == "Accepted":
+    if nxt == "Accepted":
         name = patch.get("assigned_name") or pickup.get("assigned_name") or ""
         vehicle = patch.get("assigned_vehicle") or pickup.get("assigned_vehicle") or ""
         note = f"Accepted by {name}" + (f" · Vehicle {vehicle}" if vehicle else "") if name else "Order accepted"
-    if body.status == "Pending":
+    if nxt == "Pending":
         patch.update(CLEAR_ASSIGNEE)
-    if body.status == "Completed":
+    if nxt in ("Cancelled", "Returned"):
+        patch[f"{nxt.lower()}_reason"] = reason
+        patch[f"{nxt.lower()}_by"] = user["email"]
+        patch[f"{nxt.lower()}_at"] = ts
+        if pickup.get("payment_status") == "paid":
+            patch["payment_status"] = "refund_pending"
+            note += " · Refund initiated"
+
+    if nxt == "Completed":
         patch["settled_at"] = ts
         patch["otp_verified"] = role == "delivery_partner"
         if role == "admin":
             note += " · completed by admin"
-        if pickup.get("payment_method") == "cod" and pickup.get("payment_status") == "pending" and body.cash_collected:
-            patch.update({"payment_status": "paid", "paid_at": ts})
-            note += f" · ₹{pickup.get('service_fee', 0)} cash fee collected"
-        elif role == "admin" and pickup.get("payment_status") == "pending":
-            patch["payment_status"] = "waived"
-            note += " · service fee waived"
-    await db.pickups.update_one({"id": pickup_id}, {"$set": patch, "$push": {"history": hist(body.status, user, note)}})
+        if pickup.get("payment_status") == "pending":
+            if body.qr_collected:
+                ref = (body.upi_ref or pickup.get("qr_id") or "UPI-QR").strip()
+                patch.update({"payment_status": "paid", "payment_collection_mode": "qr", "payment_id": ref, "paid_at": ts})
+                note += f" · ₹{pickup.get('service_fee', 0)} collected via QR ({ref})"
+            elif body.cash_collected:
+                patch.update({"payment_status": "paid", "payment_collection_mode": "cash", "paid_at": ts})
+                note += f" · ₹{pickup.get('service_fee', 0)} cash fee collected"
+            elif role == "admin":
+                patch["payment_status"] = "waived"
+                note += " · service fee waived"
+
+    await db.pickups.update_one({"id": pickup_id}, {"$set": patch, "$push": {"history": hist(nxt, user, note)}})
     return strip_otp(await db.pickups.find_one({"id": pickup_id}, NO_ID), user)
 
 
@@ -714,7 +768,7 @@ async def list_users(user: dict = Depends(require("admin"))):
     counts = defaultdict(lambda: {"orders": 0, "amount": 0.0})
     for p in pickups:
         counts[p["customer_email"]]["orders"] += 1
-        if p["status"] != "Cancelled":
+        if p["status"] not in ("Cancelled", "Returned"):
             counts[p["customer_email"]]["amount"] += p["amount"]
     for u in users:
         u["orders"] = counts[u["email"]]["orders"]
@@ -799,7 +853,7 @@ async def compliance(user: dict = Depends(require("admin", "corporate"))):
             "kg_diverted": round(kg_total, 2),
             "co2_saved_kg": round(sum(r["co2_saved_kg"] for r in by_material), 2),
             "completion_rate": round(len(done) / total * 100, 1) if total else 0,
-            "cancellation_rate": round(sum(1 for p in pickups if p["status"] == "Cancelled") / total * 100, 1) if total else 0,
+            "cancellation_rate": round(sum(1 for p in pickups if p["status"] in ("Cancelled", "Returned")) / total * 100, 1) if total else 0,
         },
         "by_material": by_material,
         "by_district": breakdowns(done)["by_district"],
@@ -823,7 +877,7 @@ async def assign_pickup(pickup_id: str, body: AssignIn, user: dict = Depends(req
     pickup = await db.pickups.find_one({"id": pickup_id}, NO_ID)
     if not pickup or not in_scope(user, pickup["district"]):
         raise HTTPException(404, "Pickup not found")
-    if pickup["status"] in ("Completed", "Cancelled"):
+    if pickup["status"] in ("Completed", "Cancelled", "Returned"):
         raise HTTPException(400, "This order is already finalized")
     partner = await db.users.find_one({"email": body.delivery_email.strip().lower(), "role": "delivery_partner"}, USER_PROJ)
     if not partner or not partner.get("active", True) or (partner.get("kyc") or {}).get("status") != "verified":
@@ -843,7 +897,7 @@ async def verified_partners(user: dict = Depends(require("admin"))):
     return [{"email": p["email"], "name": p.get("name", ""), "district": p.get("district", ""), "vehicle_number": p["kyc"].get("vehicle_number", "")} for p in partners]
 
 
-# ---------- Payments (Razorpay) ----------
+# ---------- Payments (Razorpay & QR) ----------
 def razorpay_enabled() -> bool:
     return bool(os.environ.get("RAZORPAY_KEY_ID") and os.environ.get("RAZORPAY_KEY_SECRET"))
 
@@ -858,7 +912,7 @@ async def own_online_pickup(pickup_id: str, user: dict) -> dict:
     p = await db.pickups.find_one({"id": pickup_id, "customer_email": user["email"]}, NO_ID)
     if not p:
         raise HTTPException(404, "Pickup not found")
-    if p.get("payment_status") != "pending" or p["status"] in ("Cancelled", "Completed"):
+    if p.get("payment_status") != "pending" or p["status"] in ("Cancelled", "Returned", "Completed"):
         raise HTTPException(400, "No payment is due for this pickup")
     return p
 
@@ -893,6 +947,66 @@ async def verify_payment(body: PaymentVerifyIn, user: dict = Depends(require(*CU
     await db.pickups.update_one({"id": p["id"]}, {"$set": {"payment_status": "paid", "payment_id": body.razorpay_payment_id, "paid_at": now_iso()},
                                                 "$push": {"history": hist(p["status"], user, f"Online payment of ₹{p['service_fee']} received")}})
     return strip_otp(await db.pickups.find_one({"id": p["id"]}, NO_ID), user)
+
+
+@api.post("/payments/razorpay/qr")
+async def create_partner_qr(body: PaymentOrderIn, user: dict = Depends(require("delivery_partner", "admin"))):
+    p = await db.pickups.find_one({"id": body.pickup_id}, NO_ID)
+    if not p:
+        raise HTTPException(404, "Pickup not found")
+    if user["role"] == "delivery_partner" and p.get("assigned_to") != user["email"]:
+        raise HTTPException(403, "This pickup is not assigned to you")
+    fee = float(p.get("service_fee", 0))
+    if fee <= 0 or p.get("payment_status") == "paid":
+        raise HTTPException(400, "No service fee due for this pickup")
+
+    if not razorpay_enabled():
+        upi_id = os.environ.get("MERCHANT_UPI_ID", "reloop@upi")
+        upi_uri = f"upi://pay?pa={upi_id}&pn=ReLoop&am={fee:.2f}&cu=INR&tn={p['id']}"
+        return {"mode": "static_upi", "upi_uri": upi_uri, "amount": fee}
+
+    rz = razorpay_client()
+    qr = await asyncio.to_thread(rz.qrcode.create, {
+        "type": "upi_qr",
+        "name": f"ReLoop {p['id']}",
+        "usage": "single_use",
+        "fixed_amount": True,
+        "payment_amount": int(round(fee * 100)),
+        "description": f"Pickup fee {p['id']}",
+        "notes": {"pickup_id": p["id"], "partner": user["email"]},
+    })
+    await db.pickups.update_one({"id": p["id"]}, {"$set": {"qr_id": qr["id"], "qr_image_url": qr["image_url"]}})
+    return {"mode": "razorpay_qr", "qr_id": qr["id"], "image_url": qr["image_url"], "amount": fee}
+
+
+@api.get("/payments/razorpay/qr/{pickup_id}/status")
+async def check_partner_qr(pickup_id: str, user: dict = Depends(require("delivery_partner", "admin"))):
+    p = await db.pickups.find_one({"id": pickup_id}, NO_ID)
+    if not p or not p.get("qr_id"):
+        raise HTTPException(404, "QR code not generated for this pickup")
+    if p.get("payment_status") == "paid":
+        return {"paid": True, "payment_id": p.get("payment_id")}
+
+    rz = razorpay_client()
+    payments = await asyncio.to_thread(rz.qrcode.fetch_all_payments, p["qr_id"])
+    items = payments.get("items") or []
+    captured = next((x for x in items if x.get("status") == "captured"), None)
+    if captured:
+        ts = now_iso()
+        await db.pickups.update_one(
+            {"id": pickup_id},
+            {
+                "$set": {
+                    "payment_status": "paid",
+                    "payment_collection_mode": "qr",
+                    "payment_id": captured["id"],
+                    "paid_at": ts,
+                },
+                "$push": {"history": hist(p["status"], user, f"UPI QR payment of ₹{p['service_fee']} verified ({captured['id']})")},
+            },
+        )
+        return {"paid": True, "payment_id": captured["id"]}
+    return {"paid": False}
 
 
 # ---------- Files (Local Base64 Fallback Storage) ----------

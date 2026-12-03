@@ -2,14 +2,16 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Image as ImageIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { api, formatApiError } from "@/lib/api";
 import { usePolling } from "@/hooks/usePolling";
-import { inr, kg, fmtDate, STATUSES, slug } from "@/lib/format";
+import { inr, kg, fmtDate, STATUSES, slug, inputCls } from "@/lib/format";
 import { PageHeader, StatusBadge, LoadingBlock } from "@/components/reloop/Primitives";
 import { LiveSync } from "@/components/reloop/LiveSync";
 import { DataTable } from "@/components/reloop/DataTable";
 import { PickupTimeline, TrackButton } from "@/components/reloop/PickupTimeline";
 import { payOnline } from "@/lib/razorpay";
+import { UiSelect } from "@/components/reloop/Fields";
 
 const PhotosDialog = ({ photos, onClose }) => (
   <Dialog open onOpenChange={onClose}>
@@ -26,10 +28,60 @@ const PhotosDialog = ({ photos, onClose }) => (
   </Dialog>
 );
 
+const CANCEL_REASONS = ["Booked by mistake", "Customer unavailable", "Timing issue", "Scrap not ready", "Other"];
+
+const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
+  const [preset, setPreset] = useState("");
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const isReturn = mode === "Returned";
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const reason = preset === "Other" ? notes.trim() : [preset, notes.trim()].filter(Boolean).join(" - ");
+    if (!reason) return toast.error("Please select or enter a reason");
+    setBusy(true);
+    try {
+      const { data } = await api.put(`/scrap/pickups/${pickup.id}/status`, { status: mode, reason });
+      toast.success(`Pickup ${pickup.id} marked as ${mode}`);
+      onSuccess(data);
+      onClose();
+    } catch (err) {
+      toast.error(formatApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogHeader><DialogTitle>Cancel Pickup ({pickup.id})</DialogTitle></DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Reason</label>
+            <div className="mt-1.5"><UiSelect value={preset} onChange={setPreset} placeholder="Select reason" options={CANCEL_REASONS} /></div>
+          </div>
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Details</label>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Write details..." className={`${inputCls} mt-1.5`} required={preset === "Other"} />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={onClose} className="h-10 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-600">Close</button>
+            <button type="submit" disabled={busy} className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700">
+              Confirm Cancel
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const PayCell = ({ p, onPaid }) => {
   if (p.payment_status === "paid") return <span className="text-xs font-semibold text-emerald-700" data-testid={`payment-status-${p.id}`}>Fee paid</span>;
   if (p.payment_status === "waived") return <span className="text-xs text-slate-500">Fee waived</span>;
-  if (p.payment_status !== "pending" || p.status === "Cancelled") return <span className="text-xs text-slate-400">No fee</span>;
+  if (p.payment_status !== "pending" || p.status === "Cancelled" || p.status === "Returned") return <span className="text-xs text-slate-400">No fee</span>;
   if (p.payment_method === "online") return (
     <button type="button" data-testid={`pay-now-${p.id}`} onClick={() => payOnline(p.id, onPaid)} className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600">Pay {inr(p.service_fee)}</button>
   );
@@ -44,21 +96,12 @@ export const PICKUP_COLUMNS = [
 ];
 
 export default function UserPickupsList() {
-  const FINAL_OTP = ["Completed", "Cancelled"];
+  const FINAL_OTP = ["Completed", "Cancelled", "Returned"];
   const [filter, setFilter] = useState("All");
   const [tracking, setTracking] = useState(null);
   const [viewPhotos, setViewPhotos] = useState(null);
-  const { data, loading, refresh, lastSync } = usePolling(() => api.get("/scrap/pickups/all").then((r) => r.data));
-
-  const cancel = async (id) => {
-    try {
-      await api.put(`/scrap/pickups/${id}/status`, { status: "Cancelled" });
-      toast.success(`Pickup ${id} cancelled`);
-      refresh();
-    } catch (err) {
-      toast.error(formatApiError(err));
-    }
-  };
+  const [cancelling, setCancelling] = useState(null);
+  const { data, loading, refresh, setData, lastSync } = usePolling(() => api.get("/scrap/pickups/all").then((r) => r.data));
 
   if (loading && !data) return <LoadingBlock />;
   const rows = (data || []).filter((p) => filter === "All" || p.status === filter);
@@ -79,9 +122,13 @@ export default function UserPickupsList() {
     { label: "Payment", render: (p) => <PayCell p={p} onPaid={refresh} /> },
     { label: "Partner", render: (p) => p.assigned_name ? <><p className="text-sm">{p.assigned_name}</p><p className="font-mono text-xs text-slate-500">{p.assigned_vehicle}</p></> : <span className="text-xs text-slate-400">Not assigned</span> },
     { label: "Date", render: (p) => <span className="text-slate-500">{fmtDate(p.created_at)}</span> },
-    { label: "Action", render: (p) => p.status === "Pending" ? (
-      <button type="button" onClick={() => cancel(p.id)} data-testid={`cancel-pickup-${p.id}`} className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50">Cancel</button>
-    ) : <span className="text-xs text-slate-400">—</span> },
+    { label: "Action", render: (p) => (
+      <div className="flex items-center gap-1.5">
+        {["Pending", "Accepted"].includes(p.status) && (
+          <button type="button" onClick={() => setCancelling(p)} data-testid={`cancel-pickup-${p.id}`} className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50">Cancel</button>
+        )}
+      </div>
+    ) },
   ];
 
   return (
@@ -100,6 +147,7 @@ export default function UserPickupsList() {
       <DataTable testId="user-pickups-table" columns={columns} rows={rows} searchKeys={["id", "material", "district", "address", "assigned_name"]}
         exportName="my-pickups" exportColumns={PICKUP_COLUMNS} emptyText="No pickups in this view" />
       {tracking && <PickupTimeline pickupId={tracking} onClose={() => setTracking(null)} />}
+      {cancelling && <CancelReturnDialog pickup={cancelling} mode="Cancelled" onClose={() => setCancelling(null)} onSuccess={(u) => setData(rows => rows.map(r => r.id === u.id ? u : r))} />}
       {viewPhotos && <PhotosDialog photos={viewPhotos} onClose={() => setViewPhotos(null)} />}
     </div>
   );

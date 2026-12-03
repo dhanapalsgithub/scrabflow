@@ -14,13 +14,16 @@ const STEPS = [
 ];
 
 const lastEntry = (history, status) => [...(history || [])].reverse().find((h) => h.status === status);
-const FINAL = ["Completed", "Cancelled"];
+const FINAL = ["Completed", "Cancelled", "Returned"];
 
 const Stepper = ({ p }) => {
   const idx = STEPS.findIndex((s) => s.status === p.status);
   const cancelled = p.status === "Cancelled";
+  const returned = p.status === "Returned";
   const cancelEntry = lastEntry(p.history, "Cancelled");
-  const reached = cancelled ? STEPS.filter((s) => lastEntry(p.history, s.status)).length - 1 : idx;
+  const returnEntry = lastEntry(p.history, "Returned");
+  const reached = (cancelled || returned) ? STEPS.filter((s) => lastEntry(p.history, s.status)).length - 1 : idx;
+
   return (
     <ol className="relative space-y-5" data-testid="timeline-steps">
       {STEPS.map((s, i) => {
@@ -43,8 +46,21 @@ const Stepper = ({ p }) => {
       {cancelled && (
         <li className="flex gap-4" data-testid="timeline-step-cancelled">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-rose-500 text-white"><XCircle className="h-4 w-4" /></span>
-          <div><p className="text-sm font-semibold text-rose-700">Cancelled</p><p className="text-xs text-slate-500">{cancelEntry?.note}</p>
-            {cancelEntry && <p className="font-mono text-[11px] text-slate-400">{fmtDate(cancelEntry.at)}</p>}</div>
+          <div>
+            <p className="text-sm font-semibold text-rose-700">Cancelled</p>
+            <p className="text-xs text-slate-500">{cancelEntry?.note}</p>
+            {cancelEntry && <p className="font-mono text-[11px] text-slate-400">{fmtDate(cancelEntry.at)}</p>}
+          </div>
+        </li>
+      )}
+      {returned && (
+        <li className="flex gap-4" data-testid="timeline-step-returned">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-orange-500 text-white"><XCircle className="h-4 w-4" /></span>
+          <div>
+            <p className="text-sm font-semibold text-orange-700">Returned</p>
+            <p className="text-xs text-slate-500">{returnEntry?.note}</p>
+            {returnEntry && <p className="font-mono text-[11px] text-slate-400">{fmtDate(returnEntry.at)}</p>}
+          </div>
         </li>
       )}
     </ol>

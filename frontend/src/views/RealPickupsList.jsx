@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { CheckCircle2, KeyRound, Image as ImageIcon, DollarSign } from "lucide-react";
+import { CheckCircle2, Image as ImageIcon, DollarSign, XCircle, RotateCcw, QrCode, Banknote, RefreshCw } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { api, formatApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { usePolling } from "@/hooks/usePolling";
@@ -17,8 +16,11 @@ import { PickupTimeline, TrackButton } from "@/components/reloop/PickupTimeline"
 import { KycBanner } from "@/views/VerificationView";
 import { PICKUP_COLUMNS } from "@/views/UserPickupsList";
 
-const FINAL = ["Completed", "Cancelled"];
-const DELIVERY_OPTIONS = { Accepted: ["Accepted", "In Progress", "Pending"], "In Progress": ["In Progress", "Completed", "Pending"] };
+const FINAL = ["Completed", "Cancelled", "Returned"];
+const DELIVERY_OPTIONS = { Accepted: ["Accepted", "In Progress", "Pending", "Cancelled", "Returned"], "In Progress": ["In Progress", "Completed", "Pending", "Cancelled", "Returned"] };
+
+const CANCEL_REASONS = ["Booked by mistake", "Customer unavailable", "Timing issue", "Scrap not ready", "Other"];
+const RETURN_REASONS = ["Weight/material mismatch", "Contaminated items", "Settlement dispute", "Customer requested return", "Other"];
 
 const sum = (rows, pred) => rows.filter(pred).reduce((a, p) => a + p.amount, 0);
 
@@ -37,30 +39,164 @@ const PhotosDialog = ({ photos, onClose }) => (
   </Dialog>
 );
 
-const CompleteDialog = ({ pickup, isAdmin, onClose, onSubmit }) => {
-  const [otp, setOtp] = useState("");
-  const [cash, setCash] = useState(false);
-  const needCash = pickup.payment_method === "cod" && pickup.payment_status === "pending";
-  const submit = (e) => {
+const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
+  const [preset, setPreset] = useState("");
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const isReturn = mode === "Returned";
+  const options = isReturn ? RETURN_REASONS : CANCEL_REASONS;
+
+  const submit = async (e) => {
     e.preventDefault();
-    onSubmit({ otp, cash_collected: cash });
+    const reason = preset === "Other" ? notes.trim() : [preset, notes.trim()].filter(Boolean).join(" - ");
+    if (!reason) return toast.error("Please select or enter a reason");
+    setBusy(true);
+    try {
+      const { data } = await api.put(`/scrap/pickups/${pickup.id}/status`, { status: mode, reason });
+      toast.success(`Pickup ${pickup.id} marked as ${mode}`);
+      onSuccess(data);
+      onClose();
+    } catch (err) {
+      toast.error(formatApiError(err));
+    } finally {
+      setBusy(false);
+    }
   };
+
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="w-[calc(100%-2rem)] rounded-2xl sm:max-w-md" data-testid="complete-dialog">
+      <DialogContent className="rounded-2xl sm:max-w-md">
+        <DialogHeader><DialogTitle>{isReturn ? "Return Pickup" : "Cancel Pickup"} ({pickup.id})</DialogTitle></DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Reason</label>
+            <div className="mt-1.5"><UiSelect value={preset} onChange={setPreset} placeholder="Select reason" options={options} /></div>
+          </div>
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Details</label>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Write details..." className={`${inputCls} mt-1.5`} required={preset === "Other"} />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={onClose} className="h-10 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-600">Close</button>
+            <button type="submit" disabled={busy} className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white ${isReturn ? "bg-orange-600 hover:bg-orange-700" : "bg-rose-600 hover:bg-rose-700"}`}>
+              {busy && <RefreshCw className="h-4 w-4 animate-spin" />} Confirm {isReturn ? "Return" : "Cancel"}
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+const PartnerCompleteDialog = ({ pickup, isAdmin, onClose, onSuccess }) => {
+  const feeDue = Number(pickup.service_fee || 0) > 0 && pickup.payment_status === "pending";
+  const [payMode, setPayMode] = useState("qr");
+  const [qrData, setQrData] = useState(null);
+  const [qrPaid, setQrPaid] = useState(pickup.payment_status === "paid");
+  const [upiRef, setUpiRef] = useState("");
+  const [otp, setOtp] = useState("");
+  const [loadingQr, setLoadingQr] = useState(false);
+  const [checkingQr, setCheckingQr] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const generateQr = async () => {
+    setLoadingQr(true);
+    try {
+      const { data } = await api.post("/payments/razorpay/qr", { pickup_id: pickup.id });
+      setQrData(data);
+    } catch (err) {
+      toast.error(formatApiError(err));
+    } finally {
+      setLoadingQr(false);
+    }
+  };
+
+  const verifyQrStatus = async () => {
+    setCheckingQr(true);
+    try {
+      const { data } = await api.get(`/payments/razorpay/qr/${pickup.id}/status`);
+      if (data.paid) {
+        setQrPaid(true);
+        setUpiRef(data.payment_id || "");
+        toast.success("QR payment verified!");
+      } else {
+        toast.info("Payment not detected yet.");
+      }
+    } catch (err) {
+      toast.error(formatApiError(err));
+    } finally {
+      setCheckingQr(false);
+    }
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!isAdmin && otp.trim().length !== 4) return toast.error("Enter 4-digit OTP");
+    setBusy(true);
+    try {
+      const payload = {
+        status: "Completed",
+        otp: otp.trim(),
+        cash_collected: feeDue && payMode === "cash",
+        qr_collected: feeDue && payMode === "qr" && (qrPaid || upiRef.trim().length >= 4),
+        upi_ref: upiRef.trim() || undefined,
+      };
+      const { data } = await api.put(`/scrap/pickups/${pickup.id}/status`, payload);
+      toast.success("Pickup completed & settled!");
+      onSuccess(data);
+      onClose();
+    } catch (err) {
+      toast.error(formatApiError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="rounded-2xl sm:max-w-md">
         <DialogHeader><DialogTitle>Complete {pickup.id}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-4">
-          <p className="text-sm text-slate-600">{isAdmin ? "Admins can complete without OTP (override is logged)." : "Ask the customer for their 4-digit pickup OTP."}</p>
-          <div className="relative">
-            <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input data-testid="complete-otp-input" inputMode="numeric" maxLength={4} required={!isAdmin} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} placeholder="0000" className={`${inputCls} pl-9 font-mono text-lg font-bold tracking-[0.5em]`} />
-          </div>
-          {needCash && (
-            <label className="flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-              <Checkbox data-testid="cash-collected-checkbox" checked={cash} onCheckedChange={(v) => setCash(!!v)} /> I collected the {inr(pickup.service_fee)} cash service fee
-            </label>
+          {feeDue && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Service Fee: <span className="font-mono text-sm font-bold text-slate-900">{inr(pickup.service_fee)}</span></p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setPayMode("qr")} className={`flex h-10 items-center justify-center gap-2 rounded-xl border text-xs font-semibold ${payMode === "qr" ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-200 bg-white text-slate-700"}`}>
+                  <QrCode className="h-4 w-4" /> QR Pay
+                </button>
+                <button type="button" onClick={() => setPayMode("cash")} className={`flex h-10 items-center justify-center gap-2 rounded-xl border text-xs font-semibold ${payMode === "cash" ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-200 bg-white text-slate-700"}`}>
+                  <Banknote className="h-4 w-4" /> Cash Pay
+                </button>
+              </div>
+              {payMode === "qr" && (
+                <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-white p-3 text-center">
+                  {qrPaid ? (
+                    <p className="text-sm font-bold text-emerald-600">✓ QR Payment Verified</p>
+                  ) : !qrData ? (
+                    <button type="button" onClick={generateQr} disabled={loadingQr} className="inline-flex h-10 items-center gap-2 rounded-xl bg-slate-950 px-4 text-xs font-semibold text-white">
+                      {loadingQr && <RefreshCw className="h-4 w-4 animate-spin" />} Show UPI QR
+                    </button>
+                  ) : (
+                    <div className="space-y-2">
+                      <img src={qrData.image_url || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrData.upi_uri)}`} alt="QR" className="mx-auto h-40 w-40 rounded-lg border border-slate-200" />
+                      {qrData.mode === "razorpay_qr" ? (
+                        <button type="button" onClick={verifyQrStatus} disabled={checkingQr} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700">
+                          <RefreshCw className={`h-3.5 w-3.5 ${checkingQr ? "animate-spin" : ""}`} /> Check Status
+                        </button>
+                      ) : (
+                        <Input value={upiRef} onChange={(e) => setUpiRef(e.target.value)} placeholder="Enter UPI UTR / Ref" className={inputCls} />
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           )}
-          <button type="submit" className={`${btnPrimary} w-full`} data-testid="complete-submit-btn"><CheckCircle2 className="h-4 w-4" /> Mark Completed</button>
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">Customer 4-Digit OTP</label>
+            <Input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="••••" maxLength={4} required={!isAdmin} className={`${inputCls} mt-1.5 font-mono text-lg tracking-[0.4em]`} />
+          </div>
+          <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}><CheckCircle2 className="h-4 w-4" /> Verify OTP & Complete</button>
         </form>
       </DialogContent>
     </Dialog>
@@ -77,6 +213,8 @@ export default function RealPickupsList({ mode = "all" }) {
   const [tracking, setTracking] = useState(null);
   const [partners, setPartners] = useState([]);
   const [completing, setCompleting] = useState(null);
+  const [cancelling, setCancelling] = useState(null);
+  const [returning, setReturning] = useState(null);
   const [viewPhotos, setViewPhotos] = useState(null);
 
   useEffect(() => {
@@ -86,19 +224,6 @@ export default function RealPickupsList({ mode = "all" }) {
   const { data, loading, refresh, setData, lastSync } = usePolling(() =>
     api.get("/scrap/pickups/all", { params: { role: user.role, email: undefined, assigned: mode === "assigned" ? "me" : undefined } }).then((r) => r.data)
   );
-
-  const update = async (id, next, extra = {}) => {
-    if (next === "Completed" && !extra.confirmed) return setCompleting(data.find((r) => r.id === id));
-    try {
-      const { data: updated } = await api.put(`/scrap/pickups/${id}/status`, { status: next, otp: extra.otp, cash_collected: extra.cash_collected });
-      setData((rows) => rows.map((r) => (r.id === id ? updated : r)));
-      setCompleting(null);
-      toast.success(`Order ${id} → ${next}`);
-    } catch (err) {
-      toast.error(formatApiError(err));
-      refresh();
-    }
-  };
 
   const assign = async (id, email) => {
     try {
@@ -114,7 +239,7 @@ export default function RealPickupsList({ mode = "all" }) {
     try {
       const { data: updated } = await api.put(`/scrap/pickups/${id}/status`, { status: "Completed", cash_collected: true });
       setData((rows) => rows.map((r) => (r.id === id ? updated : r)));
-      toast.success(`Order ${id} payment marked as settled/paid`);
+      toast.success(`Order ${id} payment settled`);
     } catch (err) {
       toast.error(formatApiError(err));
     }
@@ -124,8 +249,7 @@ export default function RealPickupsList({ mode = "all" }) {
   const all = data || [];
   const districts = [...new Set(all.map((p) => p.district))].sort();
   const rows = all.filter((p) => (status === "All" || p.status === status) && (district === "All" || p.district === district));
-  const canChange = (p) => (isAdmin && !FINAL.includes(p.status)) || (verified && p.assigned_to === user.email && !FINAL.includes(p.status));
-  
+
   const columns = [
     { label: "Order ID", render: (p) => <TrackButton id={p.id} onClick={() => setTracking(p.id)} /> },
     { label: "Material", key: "material" },
@@ -138,64 +262,88 @@ export default function RealPickupsList({ mode = "all" }) {
     ) : <span className="text-xs text-slate-400">No photos</span> },
     { label: "Customer Email", key: "customer_email" },
     { label: "District & Address", wide: true, render: (p) => <><p className="font-medium">{p.district}</p><p className="max-w-[220px] truncate text-xs text-slate-500">{p.address}</p></> },
-    { label: "Status", render: (p) => canChange(p) ? (
-      <UiSelect testId={`status-select-${p.id}`} value={p.status} onChange={(v) => update(p.id, v)} className="h-9 w-[150px] text-xs"
-        options={(isAdmin ? STATUSES : DELIVERY_OPTIONS[p.status] || [p.status]).map((s) => ({ value: s, label: s === "Pending" && !isAdmin ? "Release to pool" : s }))} />
-    ) : <StatusBadge status={p.status} testId={`pickup-status-${p.id}`} /> },
+    { label: "Status", render: (p) => <StatusBadge status={p.status} testId={`pickup-status-${p.id}`} /> },
+    { label: "Actions / Pipeline", render: (p) => {
+      const active = !FINAL.includes(p.status);
+      const isMyAssignment = isDelivery && p.assigned_to === user.email;
+      return (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {p.status === "Pending" && isDelivery && verified && (
+            <button type="button" onClick={() => api.put(`/scrap/pickups/${p.id}/status`, { status: "Accepted" }).then(res => { setData(rows => rows.map(r => r.id === p.id ? res.data : r)); toast.success("Order accepted"); }).catch(e => toast.error(formatApiError(e)))}
+              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">Accept</button>
+          )}
+          {p.status === "Accepted" && isMyAssignment && (
+            <button type="button" onClick={() => api.put(`/scrap/pickups/${p.id}/status`, { status: "In Progress" }).then(res => { setData(rows => rows.map(r => r.id === p.id ? res.data : r)); toast.success("Started transit"); }).catch(e => toast.error(formatApiError(e)))}
+              className="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700">Start</button>
+          )}
+          {p.status === "In Progress" && isMyAssignment && (
+            <button type="button" onClick={() => setCompleting(p)} className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 flex items-center gap-1">
+              <CheckCircle2 className="h-3 w-3" /> Complete
+            </button>
+          )}
+          {isAdmin && active && (
+            <UiSelect value={p.status} onChange={(v) => {
+              if (v === "Completed") setCompleting(p);
+              else if (v === "Cancelled") setCancelling(p);
+              else api.put(`/scrap/pickups/${p.id}/status`, { status: v }).then(res => setData(rows => rows.map(r => r.id === p.id ? res.data : r)));
+            }} className="h-8 w-[120px] text-xs" options={STATUSES} />
+          )}
+          {active && (isAdmin || (isDelivery && isMyAssignment)) && (
+            <button type="button" onClick={() => setCancelling(p)} className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 flex items-center gap-1">
+              <XCircle className="h-3 w-3" /> Cancel
+            </button>
+          )}
+          {p.status === "Completed" && (isAdmin || isDelivery) && (
+            <button type="button" onClick={() => setReturning(p)} className="rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700 hover:bg-orange-100 flex items-center gap-1">
+              <RotateCcw className="h-3 w-3" /> Return
+            </button>
+          )}
+        </div>
+      );
+    }},
     { label: "Date", render: (p) => <span className="text-slate-500">{fmtDate(p.created_at)}</span> },
   ];
 
   if (isAdmin) {
     columns.push({ label: "Assign Partner", render: (p) => FINAL.includes(p.status) ? <span className="text-xs text-slate-500">{p.assigned_name || "—"}</span> : (
-      <UiSelect testId={`assign-select-${p.id}`} value={p.assigned_to || ""} onChange={(v) => assign(p.id, v)} className="h-9 w-[180px] text-xs"
-        placeholder={partners.length ? "Select partner" : "No verified partners"} options={partners.map((d) => ({ value: d.email, label: `${d.name} · ${d.vehicle_number}` }))} />
+      <UiSelect value={p.assigned_to || ""} onChange={(v) => assign(p.id, v)} className="h-9 w-[160px] text-xs" placeholder="Select partner" options={partners.map((d) => ({ value: d.email, label: `${d.name} · ${d.vehicle_number}` }))} />
     ) });
     columns.push({ label: "Admin Pay", render: (p) => p.payment_status !== "paid" ? (
       <button type="button" onClick={() => adminPay(p.id)} className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 flex items-center gap-1">
-        <DollarSign className="h-3 w-3" /> Pay / Settle
+        <DollarSign className="h-3 w-3" /> Settle
       </button>
     ) : <span className="text-xs font-semibold text-emerald-700">Settled</span> });
   }
 
-  if (isDelivery) columns.push({ label: "Action", render: (p) => p.status === "Pending" && !p.assigned_to ? (
-    <button type="button" disabled={!verified} data-testid={`accept-order-${p.id}`} onClick={() => update(p.id, "Accepted")} title={verified ? "" : "Complete verification first"}
-      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-40">
-      <CheckCircle2 className="h-3.5 w-3.5" /> Accept Order
-    </button>) : <span className="text-xs text-slate-400">{p.assigned_to === user.email ? "Assigned to you" : "—"}</span> });
-
   const metrics = [
-    { label: "Total Volume Amount", value: sum(all, (p) => p.status !== "Cancelled"), format: "inr", hint: `${all.length} orders`, key: "total" },
+    { label: "Total Volume Amount", value: sum(all, (p) => !["Cancelled", "Returned"].includes(p.status)), format: "inr", hint: `${all.length} orders`, key: "total" },
     { label: "Total Paid / Settled", value: sum(all, (p) => p.status === "Completed"), format: "inr", hint: "Completed orders", key: "paid" },
     { label: "Pending Disbursements", value: sum(all, (p) => ["Pending", "Accepted", "In Progress"].includes(p.status)), format: "inr", hint: "Open orders", key: "pending" },
   ];
 
   return (
     <div className="space-y-6">
-      <PageHeader title={mode === "assigned" ? "My Assignments" : "Pickup Requests"}
-        subtitle={mode === "assigned" ? "Orders you have accepted. Move them through the pipeline to settle payouts." : isDelivery ? "Pickups available to you and orders assigned to you." : "Every customer pickup across districts, synced live."}>
+      <PageHeader title={mode === "assigned" ? "My Assignments" : "Pickup Requests"} subtitle="Live operations pipeline with cancel, return and QR collections.">
         <LiveSync lastSync={lastSync} onRefresh={refresh} />
       </PageHeader>
-
       {isDelivery && !verified && (
-        <div className="space-y-2"><KycBanner kyc={user.kyc} />
-          <Link to="/dashboard/verification" className="inline-block text-sm font-semibold text-emerald-700 underline" data-testid="go-verification-link">Go to Verification →</Link></div>
+        <div className="space-y-2"><KycBanner kyc={user.kyc} /><Link to="/dashboard/verification" className="text-sm font-semibold text-emerald-700 underline">Go to Verification →</Link></div>
       )}
-
       <div className="grid gap-4 md:grid-cols-3">
         {metrics.map((m, i) => <MetricCard key={m.key} {...m} index={i} testId={`pickups-metric-${m.key}`} />)}
       </div>
-
-      <DataTable testId="real-pickups-table" title="Orders" columns={columns} rows={rows}
-        searchKeys={["id", "customer_email", "material", "address", "district", "assigned_name"]}
+      <DataTable testId="real-pickups-table" title="Orders" columns={columns} rows={rows} searchKeys={["id", "customer_email", "material", "address", "district", "assigned_name"]}
         exportName={mode === "assigned" ? "my-assignments" : "all-pickups"} exportColumns={PICKUP_COLUMNS}
         filters={
           <>
-            <UiSelect testId="pickups-status-filter" value={status} onChange={setStatus} options={["All", ...STATUSES]} className="w-[140px]" />
-            <UiSelect testId="pickups-district-filter" value={district} onChange={setDistrict} options={["All", ...districts]} className="w-[150px]" />
+            <UiSelect value={status} onChange={setStatus} options={["All", ...STATUSES]} className="w-[140px]" />
+            <UiSelect value={district} onChange={setDistrict} options={["All", ...districts]} className="w-[150px]" />
           </>
         } />
       {tracking && <PickupTimeline pickupId={tracking} onClose={() => setTracking(null)} />}
-      {completing && <CompleteDialog pickup={completing} isAdmin={isAdmin} onClose={() => setCompleting(null)} onSubmit={(x) => update(completing.id, "Completed", { ...x, confirmed: true })} />}
+      {completing && <PartnerCompleteDialog pickup={completing} isAdmin={isAdmin} onClose={() => setCompleting(null)} onSuccess={(u) => setData(rows => rows.map(r => r.id === u.id ? u : r))} />}
+      {cancelling && <CancelReturnDialog pickup={cancelling} mode="Cancelled" onClose={() => setCancelling(null)} onSuccess={(u) => setData(rows => rows.map(r => r.id === u.id ? u : r))} />}
+      {returning && <CancelReturnDialog pickup={returning} mode="Returned" onClose={() => setReturning(null)} onSuccess={(u) => setData(rows => rows.map(r => r.id === u.id ? u : r))} />}
       {viewPhotos && <PhotosDialog photos={viewPhotos} onClose={() => setViewPhotos(null)} />}
     </div>
   );
