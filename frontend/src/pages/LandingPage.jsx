@@ -159,7 +159,7 @@ export default function LandingPage({ onNavigateToLogin }) {
       : activeWaste.name;
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 flex flex-col font-sans overflow-x-clip">
+    <div className="min-h-screen bg-[#FFFDF7] text-neutral-900 flex flex-col font-sans overflow-x-clip">
       <style>{`
         @keyframes sfLinearMarquee {
           0% { transform: translateX(0%); }
@@ -194,16 +194,19 @@ export default function LandingPage({ onNavigateToLogin }) {
           transform-origin: 295px 72px;
           animation: sfLoopRotate 18s linear infinite;
         }
+        .sf-yellow-banner-img {
+          filter: brightness(1.04) contrast(1.04) saturate(1.22) sepia(0.24) hue-rotate(-10deg);
+        }
       `}</style>
 
-      {/* Navbar (Single clean set of links + primary actions) */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-neutral-100">
+      {/* Navbar */}
+      <header className="sticky top-0 z-50 bg-[#FFFDF7]/95 backdrop-blur border-b border-amber-200/70">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img
               src="/logo3.png"
               alt="ReLoop"
-              className="h-10 w-10 rounded-full object-contain bg-[#FFCA20] p-1"
+              className="h-10 w-10 rounded-full object-contain bg-[#FFCA20] p-1 shadow-2xs"
               onError={(e) => (e.currentTarget.style.display = 'none')}
             />
             <span className="text-2xl font-black tracking-tight text-neutral-900">
@@ -250,11 +253,11 @@ export default function LandingPage({ onNavigateToLogin }) {
 
       <main className="flex-1">
         {/* Hero Section (Split Layout) */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF9E6] to-white">
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF3C4] via-[#FFF9E6] to-[#FFFDF7]">
           <div className="max-w-7xl mx-auto px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Content + Motion Picture */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFCA20]/30 text-neutral-900 text-xs font-bold uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFCA20]/45 border border-amber-300 text-neutral-900 text-xs font-bold uppercase tracking-wider">
                 LiveSync Enabled • Web &amp; Android
               </div>
 
@@ -266,7 +269,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 </span>
               </h1>
 
-              <p className="text-lg text-neutral-600 max-w-xl leading-relaxed">
+              <p className="text-lg text-neutral-700 max-w-xl leading-relaxed">
                 Track every pickup on a real-time timeline, verify submissions instantly, and manage unified data tables across all your devices with <strong>SCRAPFLOW</strong>.
               </p>
 
@@ -281,14 +284,14 @@ export default function LandingPage({ onNavigateToLogin }) {
                 <button
                   type="button"
                   onClick={() => setIsWorkflowOpen(true)}
-                  className="w-full sm:w-auto px-8 py-4 rounded-full border-2 border-neutral-900 hover:bg-neutral-900 hover:text-white text-neutral-900 font-bold text-base text-center transition cursor-pointer"
+                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#FFF7D6] border-2 border-neutral-900 hover:bg-neutral-900 hover:text-white text-neutral-900 font-bold text-base text-center transition cursor-pointer"
                 >
                   How It Works
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsSafetyOpen(true)}
-                  className="w-full sm:w-auto px-8 py-4 rounded-full border-2 border-[#183B6B] hover:bg-[#183B6B] hover:text-white text-[#183B6B] font-bold text-base text-center transition cursor-pointer"
+                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-white border-2 border-[#183B6B] hover:bg-[#183B6B] hover:text-white text-[#183B6B] font-bold text-base text-center transition cursor-pointer"
                 >
                   Safety &amp; Sync
                 </button>
@@ -296,8 +299,8 @@ export default function LandingPage({ onNavigateToLogin }) {
 
               {/* Animated Motion Picture (Linear Pickup Van + Scrapflow Hub) */}
               <div className="pt-2 max-w-xl">
-                <div className="rounded-3xl bg-[#183B6B] text-white p-4 shadow-lg border border-[#183B6B]">
-                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-blue-200 mb-2 px-1">
+                <div className="rounded-3xl bg-[#183B6B] text-white p-4 shadow-lg border border-amber-300/40">
+                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-amber-200 mb-2 px-1">
                     <span className="flex items-center gap-2">
                       <span className="h-2 w-2 rounded-full bg-[#FFCA20] animate-ping" />
                       scrapflow
@@ -315,7 +318,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                       y1="84"
                       x2="352"
                       y2="84"
-                      stroke="rgba(191, 219, 254, 0.25)"
+                      stroke="rgba(255, 202, 32, 0.25)"
                       strokeWidth="3"
                       strokeLinecap="round"
                     />
@@ -337,19 +340,19 @@ export default function LandingPage({ onNavigateToLogin }) {
                         cy="72"
                         r="28"
                         fill="none"
-                        stroke="rgba(255, 202, 32, 0.35)"
+                        stroke="rgba(255, 202, 32, 0.45)"
                         strokeWidth="2.5"
                         strokeDasharray="12 8"
                       />
                     </g>
 
-                    <circle cx="48" cy="84" r="5" fill="#34D399" />
-                    <text x="48" y="112" textAnchor="middle" fill="#DBEAFE" fontSize="10" fontWeight="700">
+                    <circle cx="48" cy="84" r="5" fill="#FFCA20" />
+                    <text x="48" y="112" textAnchor="middle" fill="#FEF08A" fontSize="10" fontWeight="700">
                       Request
                     </text>
 
-                    <circle cx="170" cy="84" r="5" fill="#93C5FD" />
-                    <text x="170" y="112" textAnchor="middle" fill="#DBEAFE" fontSize="10" fontWeight="700">
+                    <circle cx="170" cy="84" r="5" fill="#FDE047" />
+                    <text x="170" y="112" textAnchor="middle" fill="#FEF08A" fontSize="10" fontWeight="700">
                       LiveSync
                     </text>
 
@@ -373,27 +376,27 @@ export default function LandingPage({ onNavigateToLogin }) {
 
             {/* Right Quick-Action Card */}
             <div className="lg:col-span-5">
-              <div className="bg-white rounded-3xl shadow-xl border border-neutral-200/80 p-8 space-y-6">
+              <div className="bg-[#FFFDF5] rounded-3xl shadow-xl border border-amber-200 p-8 space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-black text-neutral-900">Get Started Now</h2>
-                  <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                  <span className="px-3 py-1 rounded-full bg-[#FFCA20]/40 text-neutral-900 text-xs font-bold">
                     Live
                   </span>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
-                    <span className="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#FFF7D6] border border-amber-200/80">
+                    <span className="w-3 h-3 rounded-full bg-[#EAB308] shrink-0"></span>
                     <div>
-                      <p className="text-xs font-semibold text-neutral-500">PICKUP TIMELINE</p>
+                      <p className="text-xs font-semibold text-amber-900/70">PICKUP TIMELINE</p>
                       <p className="text-sm font-bold text-neutral-900">Real-time collection tracking</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
-                    <span className="w-3 h-3 rounded-full bg-[#FFCA20] shrink-0"></span>
+                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#FFF7D6] border border-amber-200/80">
+                    <span className="w-3 h-3 rounded-full bg-[#183B6B] shrink-0"></span>
                     <div>
-                      <p className="text-xs font-semibold text-neutral-500">VERIFICATION</p>
+                      <p className="text-xs font-semibold text-amber-900/70">VERIFICATION</p>
                       <p className="text-sm font-bold text-neutral-900">Instant entry checks &amp; controls</p>
                     </div>
                   </div>
@@ -425,7 +428,7 @@ export default function LandingPage({ onNavigateToLogin }) {
         </section>
 
         {/* Continuous Linear Status Strip */}
-        <div className="border-y border-neutral-200 bg-neutral-950 text-white py-3.5 overflow-hidden">
+        <div className="border-y border-amber-300 bg-[#183B6B] text-[#FEF9C3] py-3.5 overflow-hidden">
           <div className="sf-linear-marquee items-center gap-8 text-xs font-bold uppercase tracking-wider">
             {[...LINEAR_STREAM_ITEMS, ...LINEAR_STREAM_ITEMS].map((item, index) => (
               <span key={`${item}-${index}`} className="inline-flex items-center gap-3 whitespace-nowrap">
@@ -446,7 +449,7 @@ export default function LandingPage({ onNavigateToLogin }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-8 rounded-3xl bg-neutral-50 hover:bg-[#FFF9E6] border border-neutral-200/80 transition group">
+            <div className="p-8 rounded-3xl bg-[#FFFDF2] hover:bg-[#FFF3C4] border border-amber-200/80 transition group">
               <div className="w-12 h-12 rounded-2xl bg-[#FFCA20] text-neutral-900 font-black text-xl flex items-center justify-center mb-6">
                 01
               </div>
@@ -456,7 +459,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               </p>
             </div>
 
-            <div className="p-8 rounded-3xl bg-neutral-50 hover:bg-[#FFF9E6] border border-neutral-200/80 transition group">
+            <div className="p-8 rounded-3xl bg-[#FFFDF2] hover:bg-[#FFF3C4] border border-amber-200/80 transition group">
               <div className="w-12 h-12 rounded-2xl bg-[#FFCA20] text-neutral-900 font-black text-xl flex items-center justify-center mb-6">
                 02
               </div>
@@ -466,7 +469,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               </p>
             </div>
 
-            <div className="p-8 rounded-3xl bg-neutral-50 hover:bg-[#FFF9E6] border border-neutral-200/80 transition group">
+            <div className="p-8 rounded-3xl bg-[#FFFDF2] hover:bg-[#FFF3C4] border border-amber-200/80 transition group">
               <div className="w-12 h-12 rounded-2xl bg-[#FFCA20] text-neutral-900 font-black text-xl flex items-center justify-center mb-6">
                 03
               </div>
@@ -478,69 +481,52 @@ export default function LandingPage({ onNavigateToLogin }) {
           </div>
         </section>
 
-        {/* Bottom Deep-Navy Banner */}
-        <section id="workflow" className="w-full bg-[#183B6B] text-white py-14 md:py-16">
+        {/* Yellowish ScrapFlow Banner Section with /banner.png */}
+        <section id="workflow" className="w-full bg-gradient-to-r from-[#FDE047] via-[#FFCA20] to-[#FACC15] text-neutral-900 py-14 md:py-16 border-y border-amber-400/60">
           <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-            <div className="md:col-span-5">
-              <div className="rounded-2xl overflow-hidden bg-[#0F2747] border border-white/10 shadow-xl p-6 flex flex-col justify-between min-h-[240px]">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <img
-                      src="/logo3.png"
-                      alt="SCRAPFLOW"
-                      className="h-9 w-9 rounded-full object-contain bg-[#FFCA20] p-1"
-                      onError={(e) => (e.currentTarget.style.display = 'none')}
-                    />
-                    <span className="font-black tracking-tight text-base text-white">
-                      SCRAP<span className="text-[#FFCA20]">FLOW</span>
-                    </span>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-[#FFCA20] text-neutral-900 text-xs font-black">
-                    ScrapFlow
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5 my-6">
-                  <div className="rounded-xl bg-white/10 p-3 text-center">
-                    <p className="text-xs text-blue-200">Pickups</p>
-                    <p className="text-sm font-extrabold text-white mt-0.5">LiveSync</p>
-                  </div>
-                  <div className="rounded-xl bg-white/10 p-3 text-center">
-                    <p className="text-xs text-blue-200">Records</p>
-                    <p className="text-sm font-extrabold text-[#FFCA20] mt-0.5">Tables</p>
-                  </div>
-                  <div className="rounded-xl bg-white/10 p-3 text-center">
-                    <p className="text-xs text-blue-200">Checks</p>
-                    <p className="text-sm font-extrabold text-white mt-0.5">Verified</p>
-                  </div>
-                </div>
-
-                <p className="text-xs text-blue-200">
-                  Real-time field collection &amp; verification portal
-                </p>
+            {/* Left Rounded Visual Card using /banner.png from public folder */}
+            <div className="md:col-span-6">
+              <div className="relative rounded-2xl overflow-hidden bg-[#FFFDF2] border-2 border-amber-400/80 shadow-xl">
+                <img
+                  src="/banner.png"
+                  alt="ScrapFlow pickup partner and waste collection truck"
+                  className="w-full h-56 sm:h-64 md:h-72 object-cover sf-yellow-banner-img block"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#FFCA20]/25 via-transparent to-[#FDE047]/20 mix-blend-multiply" />
               </div>
             </div>
 
-            <div className="md:col-span-7 space-y-5">
+            {/* Right Copy & Dark CTA */}
+            <div className="md:col-span-6 space-y-5">
               <div>
-                <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
+                <span className="inline-block px-3 py-1 rounded-full bg-white/85 text-neutral-900 text-xs font-black uppercase tracking-wider mb-2">
+                  Recycle • Earn • Go Green
+                </span>
+                <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-neutral-950">
                   Operate with SCRAPFLOW
                 </h2>
-                <div className="w-20 h-1 bg-[#FFCA20] mt-3 rounded-full"></div>
+                <div className="w-20 h-1.5 bg-neutral-950 mt-3 rounded-full"></div>
               </div>
 
-              <p className="text-base md:text-lg text-blue-100/90 max-w-xl leading-relaxed">
-                Sign in to your ReLoop workspace. Track pickups on schedule, verify entries fast, and manage operations on your own terms.
+              <p className="text-base md:text-lg text-neutral-900/90 max-w-xl leading-relaxed font-medium">
+                Book doorstep scrap pickups, verify handoffs with OTP, earn cash on delivery, and track every load to the Scrapflow Hub.
               </p>
 
-              <div className="pt-1">
+              <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={onNavigateToLogin}
-                  className="px-7 py-3.5 rounded-full bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-bold text-sm md:text-base inline-flex items-center gap-2 transition shadow-md cursor-pointer"
+                  className="px-7 py-3.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-[#FFCA20] font-bold text-sm md:text-base inline-flex items-center gap-2 transition shadow-md cursor-pointer"
                 >
                   <span>Go to Login</span>
                   <span aria-hidden="true">→</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCalculatorOpen(true)}
+                  className="px-7 py-3.5 rounded-full bg-[#FFFDF2] hover:bg-white text-neutral-950 border border-neutral-900/20 font-bold text-sm md:text-base transition cursor-pointer"
+                >
+                  Value Your Waste
                 </button>
               </div>
             </div>
@@ -549,8 +535,8 @@ export default function LandingPage({ onNavigateToLogin }) {
       </main>
 
       {/* Footer */}
-      <footer id="safety" className="border-t border-neutral-200 bg-neutral-50 py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-500">
+      <footer id="safety" className="border-t border-amber-200 bg-[#FFFDF2] py-8">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-600">
           <span className="font-black text-neutral-900">
             SCRAP<span className="text-[#EAB308]">FLOW</span>
           </span>
@@ -566,10 +552,10 @@ export default function LandingPage({ onNavigateToLogin }) {
           aria-modal="true"
           aria-labelledby="scrapflow-safety-title"
         >
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-neutral-200 shadow-2xl p-6 sm:p-8 space-y-6">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#FFFDF7] border border-amber-200 shadow-2xl p-6 sm:p-8 space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="inline-block px-3 py-1 rounded-full bg-[#FFCA20]/30 text-neutral-900 text-[11px] font-black uppercase tracking-wider">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#FFCA20]/40 text-neutral-900 text-[11px] font-black uppercase tracking-wider">
                   SCRAPFLOW Safety &amp; LiveSync
                 </span>
                 <h2 id="scrapflow-safety-title" className="text-2xl font-black text-neutral-900 mt-2">
@@ -583,14 +569,14 @@ export default function LandingPage({ onNavigateToLogin }) {
                 type="button"
                 onClick={() => setIsSafetyOpen(false)}
                 aria-label="Close safety and sync modal"
-                className="h-9 w-9 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold flex items-center justify-center transition cursor-pointer shrink-0"
+                className="h-9 w-9 rounded-full bg-amber-100 hover:bg-amber-200 text-neutral-800 font-bold flex items-center justify-center transition cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
             <div className="space-y-4">
-              <div className="rounded-2xl border border-neutral-200 bg-[#FFFDF7] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+              <div className="rounded-2xl border border-amber-200 bg-[#FFF9E6] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
                 <MascotOtpCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFCA20] text-neutral-950 text-[11px] font-black">
@@ -605,7 +591,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-neutral-200 bg-[#F3FBF7] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+              <div className="rounded-2xl border border-amber-200 bg-[#FFFDF2] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
                 <MascotCashCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black">
@@ -620,7 +606,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-neutral-200 bg-[#F8FAFC] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+              <div className="rounded-2xl border border-amber-200 bg-[#FFF9E6] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
                 <MascotTrustedStaffCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#183B6B] text-white text-[11px] font-black">
@@ -650,7 +636,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               <button
                 type="button"
                 onClick={() => setIsSafetyOpen(false)}
-                className="w-full sm:w-auto py-3.5 px-5 rounded-2xl border border-neutral-300 hover:bg-neutral-100 text-neutral-700 font-bold text-sm transition cursor-pointer"
+                className="w-full sm:w-auto py-3.5 px-5 rounded-2xl border border-amber-300 hover:bg-amber-100 text-neutral-800 font-bold text-sm transition cursor-pointer"
               >
                 Close
               </button>
@@ -667,10 +653,10 @@ export default function LandingPage({ onNavigateToLogin }) {
           aria-modal="true"
           aria-labelledby="scrapflow-workflow-title"
         >
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white border border-neutral-200 shadow-2xl p-6 sm:p-8 space-y-6">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#FFFDF7] border border-amber-200 shadow-2xl p-6 sm:p-8 space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="inline-block px-3 py-1 rounded-full bg-[#FFCA20]/30 text-neutral-900 text-[11px] font-black uppercase tracking-wider">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#FFCA20]/40 text-neutral-900 text-[11px] font-black uppercase tracking-wider">
                   SCRAPFLOW End-to-End Workflow
                 </span>
                 <h2 id="scrapflow-workflow-title" className="text-2xl font-black text-neutral-900 mt-2">
@@ -684,14 +670,14 @@ export default function LandingPage({ onNavigateToLogin }) {
                 type="button"
                 onClick={() => setIsWorkflowOpen(false)}
                 aria-label="Close workflow modal"
-                className="h-9 w-9 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold flex items-center justify-center transition cursor-pointer shrink-0"
+                className="h-9 w-9 rounded-full bg-amber-100 hover:bg-amber-200 text-neutral-800 font-bold flex items-center justify-center transition cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
             <div className="space-y-4">
-              <div className="rounded-2xl border border-neutral-200 bg-[#FFFDF7] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+              <div className="rounded-2xl border border-amber-200 bg-[#FFF9E6] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
                 <MascotBookingCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFCA20] text-neutral-950 text-[11px] font-black">
@@ -706,7 +692,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-neutral-200 bg-[#F8FAFC] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+              <div className="rounded-2xl border border-amber-200 bg-[#FFFDF2] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
                 <MascotPickupCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#183B6B] text-white text-[11px] font-black">
@@ -721,7 +707,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-neutral-200 bg-[#F3FBF7] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
+              <div className="rounded-2xl border border-amber-200 bg-[#FFF9E6] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
                 <MascotHubCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black">
@@ -751,7 +737,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               <button
                 type="button"
                 onClick={() => setIsWorkflowOpen(false)}
-                className="w-full sm:w-auto py-3.5 px-5 rounded-2xl border border-neutral-300 hover:bg-neutral-100 text-neutral-700 font-bold text-sm transition cursor-pointer"
+                className="w-full sm:w-auto py-3.5 px-5 rounded-2xl border border-amber-300 hover:bg-amber-100 text-neutral-800 font-bold text-sm transition cursor-pointer"
               >
                 Close
               </button>
@@ -768,10 +754,10 @@ export default function LandingPage({ onNavigateToLogin }) {
           aria-modal="true"
           aria-labelledby="waste-calculator-title"
         >
-          <div className="w-full max-w-lg rounded-3xl bg-white border border-neutral-200 shadow-2xl p-6 sm:p-8 space-y-5">
+          <div className="w-full max-w-lg rounded-3xl bg-[#FFFDF7] border border-amber-200 shadow-2xl p-6 sm:p-8 space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="inline-block px-3 py-1 rounded-full bg-[#FFCA20]/30 text-neutral-900 text-[11px] font-black uppercase tracking-wider">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#FFCA20]/40 text-neutral-900 text-[11px] font-black uppercase tracking-wider">
                   SCRAPFLOW Estimator
                 </span>
                 <h2 id="waste-calculator-title" className="text-2xl font-black text-neutral-900 mt-2">
@@ -782,7 +768,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 type="button"
                 onClick={() => setIsCalculatorOpen(false)}
                 aria-label="Close calculator"
-                className="h-9 w-9 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold flex items-center justify-center transition cursor-pointer"
+                className="h-9 w-9 rounded-full bg-amber-100 hover:bg-amber-200 text-neutral-800 font-bold flex items-center justify-center transition cursor-pointer"
               >
                 ✕
               </button>
@@ -796,7 +782,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 <select
                   value={selectedWasteId}
                   onChange={(e) => handleSelectWaste(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-300 bg-neutral-50 px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
+                  className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
                 >
                   {WASTE_CATALOG.map((item) => (
                     <option key={item.id} value={item.id}>
@@ -816,7 +802,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                     value={customWasteName}
                     onChange={(e) => setCustomWasteName(e.target.value)}
                     placeholder="e.g. Mixed Metal, Scrap Paper"
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
+                    className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
                   />
                 </div>
               )}
@@ -833,7 +819,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
                     placeholder="Enter kilo or unit"
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
+                    className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
                   />
                 </div>
 
@@ -848,14 +834,14 @@ export default function LandingPage({ onNavigateToLogin }) {
                     value={ratePerUnit}
                     onChange={(e) => setRatePerUnit(e.target.value)}
                     placeholder="Rate per kg / unit"
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
+                    className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="rounded-2xl bg-[#183B6B] text-white p-5 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-blue-200">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
                     Estimated Value • {displayWasteLabel}
                   </p>
                   <p className="text-xs text-blue-200/80 mt-1">
@@ -884,7 +870,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               <button
                 type="button"
                 onClick={() => setIsCalculatorOpen(false)}
-                className="w-full sm:w-auto py-3.5 px-5 rounded-2xl border border-neutral-300 hover:bg-neutral-100 text-neutral-700 font-bold text-sm transition cursor-pointer"
+                className="w-full sm:w-auto py-3.5 px-5 rounded-2xl border border-amber-300 hover:bg-amber-100 text-neutral-800 font-bold text-sm transition cursor-pointer"
               >
                 Close
               </button>
