@@ -263,6 +263,11 @@ class PasswordChange(BaseModel):
     new_password: str = Field(min_length=6)
 
 
+class PurgeAllDataIn(BaseModel):
+    confirm: Literal["PURGE_ALL_DATA"]
+    include_other_admins: bool = False
+
+
 # ---------- Helpers ----------
 async def get_settings() -> dict:
     return {**DEFAULT_SETTINGS, "key": "global", **(await db.settings.find_one({"key": "global"}, NO_ID) or {})}
@@ -829,6 +834,34 @@ async def delete_user(user_id: str, user: dict = Depends(require("admin"))):
     return {"ok": True}
 
 
+@api.delete("/admin/purge-all-data")
+async def purge_all_data(body: PurgeAllDataIn, user: dict = Depends(require("admin"))):
+    if body.confirm != "PURGE_ALL_DATA":
+        raise HTTPException(400, "Confirmation phrase mismatch")
+
+    pickups_res = await db.pickups.delete_many({})
+    files_res = await db.files.delete_many({})
+    attempts_res = await db.login_attempts.delete_many({})
+
+    if body.include_other_admins:
+        user_filter = {"email": {"$ne": user["email"]}}
+    else:
+        user_filter = {"role": {"$ne": "admin"}, "email": {"$ne": user["email"]}}
+
+    users_res = await db.users.delete_many(user_filter)
+
+    return {
+        "ok": True,
+        "purged_by": user["email"],
+        "deleted": {
+            "pickups": pickups_res.deleted_count,
+            "files": files_res.deleted_count,
+            "login_attempts": attempts_res.deleted_count,
+            "users": users_res.deleted_count,
+        },
+    }
+
+
 # ---------- Compliance ----------
 @api.get("/compliance")
 async def compliance(user: dict = Depends(require("admin", "corporate"))):
@@ -1068,6 +1101,12 @@ async def download_file(file_id: str, user: dict = Depends(current_user)):
 @api.get("/kyc/me")
 async def my_kyc(user: dict = Depends(require("delivery_partner"))):
     return user.get("kyc") or {"status": "not_submitted"}
+
+
+@api.get("/auth/lookup-role")
+async def lookup_user_role(email: str):
+    user = await db.users.find_one({"email": email.strip().lower()}, {"role": 1, "_id": 0})
+    return {"role": user["role"] if user else None}
 
 
 @api.put("/kyc/me")

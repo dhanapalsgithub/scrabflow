@@ -9,7 +9,7 @@ test33@gmail.com	admin@123	admin(verfiy approved access)
 
 
 
-public - muthukumar@gmail.com - Muthu@123
+delivery - muthukumar@gmail.com - Muthu@123
 delivery partner - akash@gmail.com - akash@123
 corp - kaururmill@gmail.com - Karur@123
 hub - hub@gmail.com - Hub@123
@@ -19,7 +19,13 @@ hub - hub@gmail.com - Hub@123
 
 
 cd backend
- python -m uvicorn server:app --host localhost --port 8000 --reload
+[ python -m uvicorn server:app --host localhost --port 8000 --reload]
 
 cd frontend
 npm start
+
+
+
+linkidin 
+user name - 
+pwd - Scrapflow@123

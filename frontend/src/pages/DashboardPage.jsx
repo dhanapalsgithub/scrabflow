@@ -74,7 +74,7 @@ export default function DashboardPage() {
               <img src="/logo11.png" alt="ReLoop Logo" className="h-full w-full object-contain" />
             </div>
             <span className="text-lg font-extrabold tracking-tight text-slate-900">
-              Re<span className="text-emerald-600">Loop</span>
+              Scrap<span className="text-emerald-600">Flow</span>
             </span>
           </div>
           <button type="button" data-testid="mobile-menu-btn" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white">
@@ -82,7 +82,7 @@ export default function DashboardPage() {
           </button>
         </header>
         <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10 lg:py-10" data-testid={`view-${section}`}>
-          <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600">ReLoop / {labelFor(section)}</p>
+          <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-emerald-600">ScrapFlow/ {labelFor(section)}</p>
           <View />
         </main>
       </div>
