@@ -270,7 +270,7 @@ export default function LoginPage() {
             <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-blue-200/80 mb-2">
               <span className="flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[#FFCA20] animate-ping" />
-                Live Loop Motion
+                how we work
               </span>
               <span className="text-[#FFCA20]">Doorstep → Hub → Recycle</span>
             </div>
