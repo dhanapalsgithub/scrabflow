@@ -747,137 +747,363 @@ export default function LandingPage({ onNavigateToLogin }) {
       )}
 
       {/* Value Your Waste Calculator Modal */}
-      {isCalculatorOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-xs flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="waste-calculator-title"
-        >
-          <div className="w-full max-w-lg rounded-3xl bg-[#FFFDF7] border border-amber-200 shadow-2xl p-6 sm:p-8 space-y-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <span className="inline-block px-3 py-1 rounded-full bg-[#FFCA20]/40 text-neutral-900 text-[11px] font-black uppercase tracking-wider">
-                  SCRAPFLOW Estimator
-                </span>
-                <h2 id="waste-calculator-title" className="text-2xl font-black text-neutral-900 mt-2">
-                  Value Your Waste
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsCalculatorOpen(false)}
-                aria-label="Close calculator"
-                className="h-9 w-9 rounded-full bg-amber-100 hover:bg-amber-200 text-neutral-800 font-bold flex items-center justify-center transition cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
+    {isCalculatorOpen && (() => {
+  const MIN_BOOKING_QTY = 5;
+  const isKgUnit =
+    typeof activeWaste?.unit === 'string' &&
+    activeWaste.unit.toLowerCase().trim() === 'kg';
+  const meetsMinimum = !isKgUnit || parsedQty >= MIN_BOOKING_QTY;
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 mb-1.5">
-                  Select Waste Type
-                </label>
-                <select
-                  value={selectedWasteId}
-                  onChange={(e) => handleSelectWaste(e.target.value)}
-                  className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-neutral-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="waste-calculator-title"
+    >
+      <style>{`
+        @keyframes scrapflowLinearWalk {
+          0%, 100% {
+            transform: translateX(0px);
+          }
+          45%, 55% {
+            transform: translateX(34px);
+          }
+        }
+        @keyframes scrapflowLinearDrop {
+          0%, 28% {
+            transform: translate(0px, 0px);
+            opacity: 0;
+          }
+          35% {
+            transform: translate(0px, 0px);
+            opacity: 1;
+          }
+          62% {
+            transform: translate(38px, 34px);
+            opacity: 1;
+          }
+          68%, 100% {
+            transform: translate(38px, 44px);
+            opacity: 0;
+          }
+        }
+        @keyframes scrapflowLinearCoin {
+          0%, 58% {
+            transform: translate(0px, 0px);
+            opacity: 0;
+          }
+          66% {
+            transform: translate(0px, 0px);
+            opacity: 1;
+          }
+          95% {
+            transform: translate(62px, -18px);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(72px, -22px);
+            opacity: 0;
+          }
+        }
+        .scrapflow-linear-person {
+          animation: scrapflowLinearWalk 3.2s linear infinite;
+        }
+        .scrapflow-linear-scrap {
+          animation: scrapflowLinearDrop 3.2s linear infinite;
+        }
+        .scrapflow-linear-coin {
+          animation: scrapflowLinearCoin 3.2s linear infinite;
+        }
+      `}</style>
+
+      <div className="w-full max-w-lg rounded-3xl bg-[#FFFDF7] border border-amber-200 shadow-2xl p-6 sm:p-8 space-y-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <span className="inline-block px-3 py-1 rounded-full bg-[#FFCA20]/40 text-amber-950 text-[11px] font-black uppercase tracking-wider">
+              SCRAPFLOW Estimator
+            </span>
+            <h2 id="waste-calculator-title" className="text-2xl font-black text-amber-950 mt-2">
+              Value Your Waste
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsCalculatorOpen(false)}
+            aria-label="Close calculator"
+            className="h-9 w-9 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold flex items-center justify-center transition cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        {/* Linear motion animation: person places scrap into SCRAPFLOW bin and earns ₹ */}
+        <div className="rounded-2xl border border-amber-200/90 bg-amber-50/70 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900">
+              How SCRAPFLOW Works
+            </span>
+            <span className="text-[11px] font-semibold text-amber-800/80">
+              Drop scrap → Get paid in ₹
+            </span>
+          </div>
+
+          <svg
+            viewBox="0 0 360 86"
+            className="w-full h-20 overflow-visible"
+            role="img"
+            aria-label="A person moves linearly to put waste into the SCRAPFLOW bin and earns rupees"
+          >
+            {/* Ground track */}
+            <line
+              x1="14"
+              y1="74"
+              x2="346"
+              y2="74"
+              stroke="#F59E0B"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="5 5"
+            />
+
+            {/* Person moving linearly toward the bin */}
+            <g className="scrapflow-linear-person">
+              {/* Head */}
+              <circle cx="48" cy="24" r="6" fill="#451A03" />
+              {/* Torso */}
+              <line x1="48" y1="30" x2="48" y2="52" stroke="#451A03" strokeWidth="3.5" strokeLinecap="round" />
+              {/* Arm holding scrap */}
+              <line x1="48" y1="36" x2="64" y2="39" stroke="#451A03" strokeWidth="3" strokeLinecap="round" />
+              {/* Legs */}
+              <line x1="48" y1="52" x2="40" y2="73" stroke="#451A03" strokeWidth="3.2" strokeLinecap="round" />
+              <line x1="48" y1="52" x2="56" y2="73" stroke="#451A03" strokeWidth="3.2" strokeLinecap="round" />
+            </g>
+
+            {/* Scrap item moving linearly into the bin */}
+            <g className="scrapflow-linear-scrap">
+              <rect
+                x="63"
+                y="31"
+                width="13"
+                height="11"
+                rx="2.5"
+                fill="#FFCA20"
+                stroke="#92400E"
+                strokeWidth="1.5"
+              />
+            </g>
+
+            {/* SCRAPFLOW Bin */}
+            <g transform="translate(132, 34)">
+              <rect
+                x="0"
+                y="8"
+                width="54"
+                height="32"
+                rx="6"
+                fill="#451A03"
+                stroke="#D97706"
+                strokeWidth="2"
+              />
+              <rect x="-3" y="2" width="60" height="7" rx="3" fill="#FFCA20" />
+              <text
+                x="27"
+                y="27"
+                textAnchor="middle"
+                fill="#FFCA20"
+                fontSize="7.5"
+                fontWeight="800"
+                letterSpacing="0.5"
+              >
+                SCRAPFLOW
+              </text>
+            </g>
+
+            {/* Rupee coin moving linearly as reward */}
+            <g className="scrapflow-linear-coin">
+              <circle
+                cx="198"
+                y="46"
+                r="11"
+                fill="#FFCA20"
+                stroke="#92400E"
+                strokeWidth="1.8"
+              />
+              <text
+                x="198"
+                y="50"
+                textAnchor="middle"
+                fill="#451A03"
+                fontSize="11.5"
+                fontWeight="900"
+              >
+                ₹
+              </text>
+            </g>
+
+            {/* Payout wallet / earnings badge on the right */}
+            <g transform="translate(274, 22)">
+              <rect
+                x="0"
+                y="4"
+                width="62"
+                height="36"
+                rx="8"
+                fill="#FFFBEB"
+                stroke="#F59E0B"
+                strokeWidth="2"
+              />
+              <text
+                x="31"
+                y="20"
+                textAnchor="middle"
+                fill="#92400E"
+                fontSize="7.5"
+                fontWeight="800"
+              >
+                EARN ₹
+              </text>
+              <text
+                x="31"
+                y="32"
+                textAnchor="middle"
+                fill="#451A03"
+                fontSize="9.5"
+                fontWeight="900"
+              >
+                +CASH
+              </text>
+            </g>
+          </svg>
+        </div>
+
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-amber-800/80 mb-1.5">
+              Select Waste Type
+            </label>
+            <select
+              value={selectedWasteId}
+              onChange={(e) => handleSelectWaste(e.target.value)}
+              className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-amber-950 focus:border-amber-500 focus:outline-none"
+            >
+              {WASTE_CATALOG.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name} ({item.unit})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {selectedWasteId === 'custom' && (
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-amber-800/80 mb-1.5">
+                Waste Name
+              </label>
+              <input
+                type="text"
+                value={customWasteName}
+                onChange={(e) => setCustomWasteName(e.target.value)}
+                placeholder="e.g. Mixed Metal, Scrap Paper"
+                className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-semibold text-amber-950 focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-amber-800/80 mb-1.5">
+                Quantity ({activeWaste.unit})
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.1"
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                placeholder="Enter kilo or unit"
+                className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-amber-950 focus:border-amber-500 focus:outline-none"
+              />
+              {isKgUnit && (
+                <p
+                  className={`mt-1 text-[11px] font-medium ${
+                    meetsMinimum ? 'text-amber-800/75' : 'text-red-600 font-semibold'
+                  }`}
                 >
-                  {WASTE_CATALOG.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name} ({item.unit})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {selectedWasteId === 'custom' && (
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 mb-1.5">
-                    Waste Name
-                  </label>
-                  <input
-                    type="text"
-                    value={customWasteName}
-                    onChange={(e) => setCustomWasteName(e.target.value)}
-                    placeholder="e.g. Mixed Metal, Scrap Paper"
-                    className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
-                  />
-                </div>
+                  Minimum {MIN_BOOKING_QTY} kg required to book pickup.
+                </p>
               )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 mb-1.5">
-                    Quantity ({activeWaste.unit})
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    placeholder="Enter kilo or unit"
-                    className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 mb-1.5">
-                    Rate per {activeWaste.unit} (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    value={ratePerUnit}
-                    onChange={(e) => setRatePerUnit(e.target.value)}
-                    placeholder="Rate per kg / unit"
-                    className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-neutral-900 focus:border-[#183B6B] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-[#183B6B] text-white p-5 flex items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">
-                    Estimated Value • {displayWasteLabel}
-                  </p>
-                  <p className="text-xs text-blue-200/80 mt-1">
-                    {parsedQty} {activeWaste.unit} × ₹{parsedRate.toLocaleString('en-IN')} / {activeWaste.unit}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl sm:text-3xl font-black text-[#FFCA20]">
-                    ₹{estimatedValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-                  </p>
-                </div>
-              </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCalculatorOpen(false);
-                  onNavigateToLogin();
-                }}
-                className="w-full sm:flex-1 py-3.5 px-5 rounded-2xl bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-sm transition cursor-pointer"
-              >
-                Book Pickup Now →
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsCalculatorOpen(false)}
-                className="w-full sm:w-auto py-3.5 px-5 rounded-2xl border border-amber-300 hover:bg-amber-100 text-neutral-800 font-bold text-sm transition cursor-pointer"
-              >
-                Close
-              </button>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-amber-800/80 mb-1.5">
+                Rate per {activeWaste.unit} (₹)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value={ratePerUnit}
+                onChange={(e) => setRatePerUnit(e.target.value)}
+                placeholder="Rate per kg / unit"
+                className="w-full rounded-xl border border-amber-300 bg-white px-4 py-3 text-sm font-bold text-amber-950 focus:border-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-amber-950 text-amber-50 p-5 flex items-center justify-between gap-4 border border-amber-800/60">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">
+                Estimated Value • {displayWasteLabel}
+              </p>
+              <p className="text-xs text-amber-200/75 mt-1">
+                {parsedQty} {activeWaste.unit} × ₹{parsedRate.toLocaleString('en-IN')} / {activeWaste.unit}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-2xl sm:text-3xl font-black text-[#FFCA20]">
+                ₹{estimatedValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+              </p>
             </div>
           </div>
         </div>
-      )}
+
+        <div className="space-y-1.5 pt-1">
+          <div className="flex flex-col sm:flex-row items-center gap-3">
+            <button
+              type="button"
+              disabled={!meetsMinimum}
+              onClick={() => {
+                if (!meetsMinimum) return;
+                setIsCalculatorOpen(false);
+                onNavigateToLogin();
+              }}
+              className={`w-full sm:flex-1 py-3.5 px-5 rounded-2xl font-black text-sm transition ${
+                meetsMinimum
+                  ? 'bg-[#FFCA20] hover:bg-[#f5be0f] text-amber-950 border border-amber-400/70 cursor-pointer'
+                  : 'bg-amber-200/60 text-amber-700/50 cursor-not-allowed'
+              }`}
+            >
+              Book Pickup Now →
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsCalculatorOpen(false)}
+              className="w-full sm:w-auto py-3.5 px-5 rounded-2xl border border-amber-300 hover:bg-amber-100 text-amber-950 font-bold text-sm transition cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+          {!meetsMinimum && (
+            <p className="text-[11px] text-amber-800/75 text-center sm:text-left">
+              * Add at least {MIN_BOOKING_QTY} kg of scrap to enable pickup booking.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+})()}
     </div>
   );
 }

@@ -224,7 +224,7 @@ export default function LoginPage() {
         </svg>
 
         {/* Top Header + Home Button */}
-        <div className="sf-fade-up relative z-10 flex items-center justify-between gap-4">
+        {/* <div className="sf-fade-up relative z-10 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={goHome}
@@ -253,7 +253,7 @@ export default function LoginPage() {
             <Home className="h-3.5 w-3.5" />
             Home
           </button>
-        </div>
+        </div> */}
 
         {/* Center Headline + Animated Motion Picture Scene */}
         <div className="sf-fade-up relative z-10 my-6 max-w-lg" style={{ animationDelay: "120ms" }}>
