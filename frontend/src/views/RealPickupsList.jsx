@@ -46,8 +46,27 @@ const RETURN_REASONS = [
 
 const sum = (rows, pred) => rows.filter(pred).reduce((a, p) => a + p.amount, 0);
 
+function normalizePhone(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+}
+
+function getBookerPhone(pickup) {
+  return normalizePhone(
+    pickup?.phone ||
+      pickup?.customer_phone ||
+      pickup?.contact_phone ||
+      pickup?.mobile ||
+      pickup?.user?.phone ||
+      ""
+  );
+}
+
 function buildWhatsAppMessage(pickup, overrideStatus = null) {
   const statusLabel = overrideStatus || pickup.status || "Updated";
+  const customerName = pickup.customer_name || pickup.name || "Customer";
   const pickupDateText = pickup.preferred_date
     ? fmtDate(pickup.preferred_date)
     : pickup.created_at
@@ -62,6 +81,7 @@ function buildWhatsAppMessage(pickup, overrideStatus = null) {
 
   const lines = [
     `*ReLoop Pickup Update — ${statusLabel}*`,
+    `Hello ${customerName},`,
     `Order ID: ${pickup.id}`,
     `Status: ${statusLabel}`,
     `Material: ${pickup.material || "—"}`,
@@ -70,10 +90,11 @@ function buildWhatsAppMessage(pickup, overrideStatus = null) {
     `Pickup Date: ${pickupDateText}`,
     `District: ${pickup.district || "—"}`,
     `Address: ${pickup.address || "—"}`,
-    `Customer: ${pickup.customer_name || pickup.customer_email || "—"}${
-      pickup.phone ? ` (${pickup.phone})` : ""
-    }`,
   ];
+
+  if (pickup.otp && !["Completed", "Cancelled", "Returned"].includes(statusLabel)) {
+    lines.push(`Pickup OTP: ${pickup.otp}`);
+  }
 
   if (pickup.assigned_name) {
     lines.push(`Partner: ${pickup.assigned_name}`);
@@ -92,10 +113,27 @@ function buildWhatsAppMessage(pickup, overrideStatus = null) {
   return lines.join("\n");
 }
 
-function sendWhatsAppDirect(pickup, overrideStatus = null) {
+function sendWhatsAppToBooker(pickup, overrideStatus = null, { notifyAdminToo = false } = {}) {
+  const bookerPhone = getBookerPhone(pickup);
+  if (!bookerPhone) {
+    toast.error(`No customer phone found on booking ${pickup.id}`);
+    return false;
+  }
+
   const text = buildWhatsAppMessage(pickup, overrideStatus);
-  const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
+  const encoded = encodeURIComponent(text);
+
+  window.open(`https://wa.me/${bookerPhone}?text=${encoded}`, "_blank", "noopener,noreferrer");
+
+  if (notifyAdminToo && bookerPhone !== ADMIN_WHATSAPP_NUMBER) {
+    window.open(
+      `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encoded}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
+
+  return true;
 }
 
 const PhotosDialog = ({ photos, onClose }) => (
@@ -425,7 +463,7 @@ export default function RealPickupsList({ mode = "all" }) {
   const handleUpdatedRow = (updated, targetStatus = null) => {
     setData((rows) => rows.map((r) => (r.id === updated.id ? updated : r)));
     if (isAdmin) {
-      sendWhatsAppDirect(updated, targetStatus || updated.status);
+      sendWhatsAppToBooker(updated, targetStatus || updated.status);
     }
   };
 
@@ -603,8 +641,8 @@ export default function RealPickupsList({ mode = "all" }) {
               <button
                 type="button"
                 data-testid={`whatsapp-pickup-${p.id}`}
-                onClick={() => sendWhatsAppDirect(p)}
-                title="Send WhatsApp update to 9360380276"
+                onClick={() => sendWhatsAppToBooker(p)}
+                title="Send WhatsApp update to customer who booked"
                 className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <MessageCircle className="h-3 w-3" /> WhatsApp
@@ -688,7 +726,7 @@ export default function RealPickupsList({ mode = "all" }) {
     <div className="space-y-6 rounded-3xl bg-[#FFFDF7] border border-amber-200/90 p-4 sm:p-6 shadow-xs">
       <PageHeader
         title={mode === "assigned" ? "My Assignments" : "Pickup Requests"}
-        subtitle="Live operations pipeline with cancel, return, QR collections, and WhatsApp dispatch to 9360380276."
+        subtitle="Live operations pipeline with cancel, return, QR collections, and direct customer WhatsApp updates."
       >
         <LiveSync lastSync={lastSync} onRefresh={refresh} />
       </PageHeader>

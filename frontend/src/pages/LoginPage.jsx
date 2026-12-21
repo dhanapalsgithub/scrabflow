@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, Navigate } from "react-router-dom";
-import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowRight,
@@ -15,13 +14,11 @@ import {
   EyeOff,
   CheckCircle2,
   Home,
-  MessageCircle,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { api, formatApiError } from "@/lib/api";
 import { ROLE_LABELS } from "@/lib/menu";
 import { inputCls } from "@/lib/format";
-import { sendWelcomeWhatsApp } from "@/lib/whatsapp";
 import { Input } from "@/components/ui/input";
 import { UiSelect } from "@/components/reloop/Fields";
 import {
@@ -47,7 +44,6 @@ export default function LoginPage() {
   const [detectingRole, setDetectingRole] = useState(false);
   const [roleAutoDetected, setRoleAutoDetected] = useState(false);
   const [welcomeScreen, setWelcomeScreen] = useState(false);
-  const [loggedInUser, setLoggedInUser] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
 
   const goHome = () => navigate("/");
@@ -93,31 +89,13 @@ export default function LoginPage() {
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
-  const triggerWelcomeWhatsApp = (profile) => {
-    const win = sendWelcomeWhatsApp(profile);
-    if (!win) {
-      toast("Logged in — open WhatsApp to send welcome message", {
-        action: {
-          label: "Send WhatsApp",
-          onClick: () => sendWelcomeWhatsApp(profile),
-        },
-      });
-    }
-  };
-
   const submit = async (e) => {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
-      const result = await login(form.email.trim(), form.password, form.role);
-      const profile = result?.user || result || {
-        email: form.email.trim(),
-        role: form.role,
-      };
-      setLoggedInUser(profile);
+      await login(form.email.trim(), form.password, form.role);
       setWelcomeScreen(true);
-      triggerWelcomeWhatsApp(profile);
       setTimeout(() => {
         navigate("/dashboard/overview");
       }, 5200);
@@ -160,16 +138,6 @@ export default function LoginPage() {
           <p className="mt-3 text-sm font-medium text-blue-100/85 sm:text-base">
             Setting up your ScrapFlow workspace...
           </p>
-
-          <button
-            type="button"
-            onClick={() => triggerWelcomeWhatsApp(loggedInUser || user || { email: form.email, role: form.role })}
-            data-testid="welcome-whatsapp-send-btn"
-            className="mt-6 inline-flex items-center gap-2 rounded-full border border-emerald-300/60 bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/30 cursor-pointer"
-          >
-            <MessageCircle className="h-4 w-4" />
-            Send Welcome on WhatsApp
-          </button>
 
           <div className="mt-8 flex items-center gap-2 text-[#FFCA20]">
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -231,9 +199,11 @@ export default function LoginPage() {
 
       {/* Left Deep-Navy Banner Panel with Motion Picture & S-Curve Divider */}
       <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#183B6B] via-[#132F56] to-[#0D213D] p-12 pr-24 text-white lg:flex lg:flex-col lg:justify-between">
+        {/* Ambient Orbs */}
         <div className="sf-float-slow pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#FFCA20]/20 blur-3xl" />
         <div className="sf-float-reverse pointer-events-none absolute bottom-12 -left-24 h-80 w-80 rounded-full bg-sky-400/15 blur-3xl" />
 
+        {/* True S-Shape Curve Divider Along Right Edge */}
         <svg
           aria-hidden="true"
           viewBox="0 0 140 900"
@@ -253,6 +223,39 @@ export default function LoginPage() {
           />
         </svg>
 
+        {/* Top Header + Home Button */}
+        {/* <div className="sf-fade-up relative z-10 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={goHome}
+            data-testid="aside-logo-home-btn"
+            className="flex items-center gap-3.5 text-left transition hover:opacity-90 cursor-pointer"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FFCA20] p-1.5 shadow-md transition-transform duration-300 hover:rotate-6">
+              <img src="/logo11.png" alt="SCRAPFLOW Logo" className="h-full w-full object-contain" />
+            </div>
+            <div>
+              <span className="text-2xl font-black tracking-tight text-white">
+                SCRAP<span className="text-[#FFCA20]">FLOW</span>
+              </span>
+              <p className="text-xs font-semibold text-blue-200">
+                Powered by ReLoop • Circular Waste Operations
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={goHome}
+            data-testid="aside-home-btn"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-[#FFCA20] hover:text-neutral-900 cursor-pointer"
+          >
+            <Home className="h-3.5 w-3.5" />
+            Home
+          </button>
+        </div> */}
+
+        {/* Center Headline + Animated Motion Picture Scene */}
         <div className="sf-fade-up relative z-10 my-6 max-w-lg" style={{ animationDelay: "120ms" }}>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFCA20]">
             Circular waste operations
@@ -262,6 +265,7 @@ export default function LoginPage() {
           </h1>
           <div className="mt-2.5 h-1 w-20 rounded-full bg-[#FFCA20]" />
 
+          {/* Animated Motion Picture (Circular Route & Live Loop Scene) */}
           <div className="mt-6 rounded-3xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-md shadow-lg">
             <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-blue-200/80 mb-2">
               <span className="flex items-center gap-1.5">
@@ -277,6 +281,7 @@ export default function LoginPage() {
                 className="w-full h-36 overflow-visible"
                 aria-label="Animated scrap pickup and recycling loop"
               >
+                {/* Outer Rotating Loop Ring */}
                 <g className="sf-spin-slow">
                   <circle
                     cx="180"
@@ -289,6 +294,7 @@ export default function LoginPage() {
                   />
                 </g>
 
+                {/* Route Track Line with Animated Flow */}
                 <path
                   d="M 42 108 C 110 30, 250 120, 318 42"
                   fill="none"
@@ -306,6 +312,7 @@ export default function LoginPage() {
                   className="sf-dash-move"
                 />
 
+                {/* Node 1: Pickup Request */}
                 <g className="sf-bob">
                   <circle cx="42" cy="108" r="18" fill="#0F2747" stroke="#FFCA20" strokeWidth="2.5" />
                   <circle cx="42" cy="108" r="6" fill="#FFCA20" />
@@ -314,6 +321,7 @@ export default function LoginPage() {
                   </text>
                 </g>
 
+                {/* Node 2: Verified Hub */}
                 <g className="sf-bob" style={{ animationDelay: "0.7s" }}>
                   <circle cx="180" cy="75" r="22" fill="#FFCA20" />
                   <text x="180" y="79" textAnchor="middle" fill="#171717" fontSize="10" fontWeight="900">
@@ -324,6 +332,7 @@ export default function LoginPage() {
                   </text>
                 </g>
 
+                {/* Node 3: Recycling Hub */}
                 <g className="sf-bob" style={{ animationDelay: "1.4s" }}>
                   <circle cx="318" cy="42" r="18" fill="#0F2747" stroke="#34D399" strokeWidth="2.5" />
                   <circle cx="318" cy="42" r="6" fill="#34D399" />
@@ -351,6 +360,7 @@ export default function LoginPage() {
           </ul>
         </div>
 
+        {/* Footer Links & Cities */}
         <div
           className="sf-fade-up relative z-10 flex flex-wrap items-center gap-4 text-xs font-medium text-blue-200/80"
           style={{ animationDelay: "360ms" }}
@@ -408,6 +418,7 @@ export default function LoginPage() {
         </div>
       </aside>
 
+      {/* Right Login Card Panel */}
       <main className="relative flex flex-col items-center justify-center bg-gradient-to-b from-[#FFFDF7] via-[#FFF9E6] to-neutral-50 px-5 py-12">
         <div className="mb-6 flex w-full max-w-md items-center justify-between">
           <button
@@ -559,6 +570,32 @@ export default function LoginPage() {
               Or continue with
             </span>
           </div>
+
+          {/* <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            className="flex h-11 w-full items-center justify-center gap-3 rounded-full border-2 border-neutral-900 bg-white text-sm font-bold text-neutral-900 transition hover:bg-neutral-900 hover:text-white cursor-pointer"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.15 21.32 7.22 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.18C.43 8.12 0 9.81 0 12s.43 3.88 1.18 5.4l4.09-3.16z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.15 2.68 1.18 6.6l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"
+              />
+            </svg>
+            Sign in with Google
+          </button> */}
 
           <p className="mt-6 text-center text-sm text-neutral-500">
             Don&apos;t have an account?{" "}
