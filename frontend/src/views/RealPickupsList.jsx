@@ -80,7 +80,7 @@ function buildWhatsAppMessage(pickup, overrideStatus = null) {
     "";
 
   const lines = [
-    `*ReLoop Pickup Update — ${statusLabel}*`,
+    `*ScrapFlow Pickup Update — ${statusLabel}*`,
     `Hello ${customerName},`,
     `Order ID: ${pickup.id}`,
     `Status: ${statusLabel}`,
