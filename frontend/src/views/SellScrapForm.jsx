@@ -1,7 +1,20 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { FileText, Package, Cpu, Wrench, Recycle, Loader2, CheckCircle2, Trash2, Plus, Banknote, CreditCard } from "lucide-react";
+import {
+  FileText,
+  Package,
+  Cpu,
+  Wrench,
+  Recycle,
+  Loader2,
+  CheckCircle2,
+  Trash2,
+  Plus,
+  Banknote,
+  CreditCard,
+} from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api, formatApiError } from "@/lib/api";
@@ -31,7 +44,9 @@ const PIECE_MATERIALS = new Set([
 const defaultUnitFor = (material) => (PIECE_MATERIALS.has(material) ? "Piece" : "Kg");
 
 const Label = ({ children }) => (
-  <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-amber-800/80">{children}</label>
+  <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-amber-800/80">
+    {children}
+  </label>
 );
 
 const toKg = (it) => {
@@ -45,6 +60,158 @@ const itemAmount = (it, rate) => {
   if (it.unit === "Piece") return qty * r;
   const wkg = qty * (it.unit === "Tons" ? 1000 : 1);
   return wkg * r;
+};
+
+const QuantityPopupDialog = ({
+  material,
+  rate,
+  initialItem,
+  isEditing,
+  onClose,
+  onConfirm,
+  onRemove,
+}) => {
+  const defaultUnit = defaultUnitFor(material);
+  const [qty, setQty] = useState(
+    initialItem?.weight !== undefined && initialItem?.weight !== ""
+      ? String(initialItem.weight)
+      : defaultUnit === "Piece"
+        ? "1"
+        : ""
+  );
+  const [unit, setUnit] = useState(initialItem?.unit || defaultUnit);
+
+  const isPiece = unit === "Piece";
+  const unitOptions =
+    defaultUnit === "Piece" ? ["Piece", "Kg"] : ["Kg", "Tons", "Piece"];
+  const previewAmount = itemAmount({ weight: qty, unit }, rate);
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    const numericQty = parseFloat(qty);
+    if (Number.isNaN(numericQty) || numericQty <= 0) {
+      return toast.error(
+        isPiece ? "Please enter a valid piece count (at least 1)" : "Please enter a valid quantity"
+      );
+    }
+    if (isPiece && !Number.isInteger(numericQty)) {
+      return toast.error("Piece quantity must be a whole number");
+    }
+    onConfirm({
+      material,
+      weight: String(numericQty),
+      unit,
+    });
+    onClose();
+  };
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent
+        className="rounded-2xl sm:max-w-md border border-amber-200 bg-[#FFFDF7]"
+        data-testid={`quantity-popup-${slug(material)}`}
+      >
+        <DialogHeader>
+          <DialogTitle className="text-amber-950">
+            {isEditing ? "Update Quantity" : "Enter Quantity"} · {material}
+          </DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs">
+            <span className="font-semibold text-amber-800/80">Base Rate</span>
+            <span className="font-mono font-bold text-amber-950">
+              {inr(rate)}/{defaultUnit === "Piece" ? "piece" : "kg"}
+            </span>
+          </div>
+
+          <div>
+            <Label>{isPiece ? "Number of Pieces" : `Quantity (${unit})`}</Label>
+            <Input
+              data-testid="popup-qty-input"
+              type="number"
+              autoFocus
+              required
+              min={isPiece ? "1" : "0.01"}
+              step={isPiece ? "1" : "0.01"}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+              placeholder={isPiece ? "e.g. 1" : "e.g. 5.5"}
+              className={`${inputCls} border-amber-300 bg-white font-mono text-base font-bold text-amber-950 focus:border-amber-500`}
+            />
+          </div>
+
+          <div>
+            <Label>Unit</Label>
+            <div className="flex rounded-xl border border-amber-200 bg-amber-50/60 p-1">
+              {unitOptions.map((u) => (
+                <button
+                  type="button"
+                  key={u}
+                  data-testid={`popup-unit-${u.toLowerCase()}`}
+                  onClick={() => {
+                    setUnit(u);
+                    if (u === "Piece" && (!qty || parseFloat(qty) < 1)) {
+                      setQty("1");
+                    }
+                  }}
+                  className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    unit === u
+                      ? "bg-[#FFCA20] text-amber-950 font-bold"
+                      : "text-amber-800/75 hover:text-amber-950"
+                  }`}
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5">
+            <span className="text-xs font-semibold text-emerald-900">Estimated Item Value</span>
+            <span className="font-mono text-sm font-extrabold text-emerald-700">
+              {inr(previewAmount)}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 pt-2">
+            {isEditing ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onRemove();
+                  onClose();
+                }}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Remove
+              </button>
+            ) : (
+              <div />
+            )}
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-10 rounded-xl border border-amber-300 bg-amber-50/70 px-4 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                data-testid="popup-confirm-qty-btn"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#FFCA20] hover:bg-[#f5be0f] border border-amber-400/70 px-4 text-xs font-black text-amber-950 transition-colors cursor-pointer"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                {isEditing ? "Update Item" : "Add to Pickup"}
+              </button>
+            </div>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
 };
 
 const ItemRow = ({ item, rate, onChange, onRemove }) => {
@@ -79,7 +246,9 @@ const ItemRow = ({ item, rate, onChange, onRemove }) => {
             data-testid={`item-unit-${slug(item.material)}-${u.toLowerCase()}`}
             onClick={() => onChange({ ...item, unit: u })}
             className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-              item.unit === u ? "bg-[#FFCA20] text-amber-950 font-bold" : "text-amber-800/75 hover:text-amber-950"
+              item.unit === u
+                ? "bg-[#FFCA20] text-amber-950 font-bold"
+                : "text-amber-800/75 hover:text-amber-950"
             }`}
           >
             {u}
@@ -130,6 +299,7 @@ export default function SellScrapForm() {
   const [busy, setBusy] = useState(false);
   const [photos, setPhotos] = useState([]);
   const [items, setItems] = useState([]);
+  const [activeMaterial, setActiveMaterial] = useState(null);
   const [form, setForm] = useState({
     payment_method: "cod",
     district: user.district || "",
@@ -142,10 +312,6 @@ export default function SellScrapForm() {
   useEffect(() => {
     api.get("/settings").then((r) => {
       setSettings(r.data);
-      const firstMat = Object.keys(r.data.rates)[0];
-      if (firstMat) {
-        setItems([{ material: firstMat, weight: "", unit: defaultUnitFor(firstMat) }]);
-      }
     });
     api.get("/payments/config").then((r) => setPayCfg(r.data));
   }, []);
@@ -154,12 +320,24 @@ export default function SellScrapForm() {
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const materials = Object.keys(settings.rates);
-  const toggle = (m) =>
-    setItems(
-      items.some((i) => i.material === m)
-        ? items.filter((i) => i.material !== m)
-        : [...items, { material: m, weight: "", unit: defaultUnitFor(m) }]
-    );
+
+  const handleSelectMaterial = (m) => {
+    setActiveMaterial(m);
+  };
+
+  const handleConfirmQuantity = (updatedItem) => {
+    setItems((prev) => {
+      const exists = prev.some((i) => i.material === updatedItem.material);
+      if (exists) {
+        return prev.map((i) => (i.material === updatedItem.material ? updatedItem : i));
+      }
+      return [...prev, updatedItem];
+    });
+  };
+
+  const handleRemoveMaterial = (materialName) => {
+    setItems((prev) => prev.filter((i) => i.material !== materialName));
+  };
 
   const totalKg = items.reduce((a, i) => a + toKg(i), 0);
   const totalPieces = items.reduce(
@@ -175,7 +353,7 @@ export default function SellScrapForm() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!items.length) return toast.error("Select at least one scrap type");
+    if (!items.length) return toast.error("Select at least one scrap type and enter quantity");
     if (minKg > 0 && totalKg > 0 && totalKg < minKg) {
       return toast.error(`Minimum pickup weight is ${minKg} kg`);
     }
@@ -190,7 +368,9 @@ export default function SellScrapForm() {
       toast.success(`Pickup ${data.id} requested`, {
         description: `Estimated earnings ${inr(data.amount)} · OTP ${data.otp}`,
       });
-      if (data.payment_method === "online" && data.payment_status === "pending") await payOnline(data.id);
+      if (data.payment_method === "online" && data.payment_status === "pending") {
+        await payOnline(data.id);
+      }
       navigate("/dashboard/my-pickups");
     } catch (err) {
       toast.error(formatApiError(err));
@@ -199,29 +379,34 @@ export default function SellScrapForm() {
     }
   };
 
+  const existingActiveItem = activeMaterial
+    ? items.find((i) => i.material === activeMaterial) || null
+    : null;
+
   return (
     <div className="rounded-3xl bg-[#FFFDF7] border border-amber-200/90 p-4 sm:p-6 shadow-xs">
       <PageHeader
         title="Sell Your Scrap"
-        subtitle="Add weight-based (Kg/Tons) or per-piece items (TV, Laptop, AC, appliances) in a single pickup."
+        subtitle="Click a scrap type to enter quantity (Kg/Tons or Pieces), then submit your pickup."
       />
       <form onSubmit={submit} className="grid gap-6 lg:grid-cols-3" data-testid="sell-scrap-form">
         <div className="lg:col-span-2 rounded-2xl border border-amber-200/80 bg-white p-1">
           <Panel title="Pickup Details" className="border-0 shadow-none">
-            <Label>Scrap Types (select one or more)</Label>
+            <Label>Scrap Types (click to enter quantity)</Label>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               {materials.map((m) => {
                 const Icon = ICONS[m] || Recycle;
-                const active = items.some((i) => i.material === m);
+                const selectedItem = items.find((i) => i.material === m);
+                const active = Boolean(selectedItem);
                 const isPieceDefault = defaultUnitFor(m) === "Piece";
                 return (
                   <button
                     type="button"
                     key={m}
-                    onClick={() => toggle(m)}
+                    onClick={() => handleSelectMaterial(m)}
                     data-testid={`material-option-${slug(m)}`}
                     data-active={active}
-                    className={`relative rounded-xl border p-4 text-left transition-colors ${
+                    className={`relative rounded-xl border p-4 text-left transition-colors cursor-pointer ${
                       active
                         ? "border-amber-500 bg-[#FFCA20]/25 ring-1 ring-amber-400/60"
                         : "border-amber-200 bg-[#FFFDF7] hover:border-amber-300 hover:bg-amber-50/70"
@@ -232,11 +417,18 @@ export default function SellScrapForm() {
                     ) : (
                       <Plus className="absolute right-3 top-3 h-4 w-4 text-amber-500/70" />
                     )}
-                    <Icon className={`h-5 w-5 ${active ? "text-amber-950" : "text-amber-700/70"}`} />
+                    <Icon
+                      className={`h-5 w-5 ${active ? "text-amber-950" : "text-amber-700/70"}`}
+                    />
                     <p className="mt-3 text-sm font-semibold text-amber-950">{m}</p>
                     <p className="font-mono text-xs text-amber-800/75">
                       {inr(settings.rates[m])}/{isPieceDefault ? "piece" : "kg"}
                     </p>
+                    {active && (
+                      <p className="mt-1.5 font-mono text-xs font-extrabold text-emerald-800">
+                        {selectedItem.weight} {selectedItem.unit}
+                      </p>
+                    )}
                   </button>
                 );
               })}
@@ -249,7 +441,7 @@ export default function SellScrapForm() {
                   item={it}
                   rate={settings.rates[it.material] || 0}
                   onChange={(v) => setItems(items.map((x, i) => (i === idx ? v : x)))}
-                  onRemove={() => setItems(items.filter((_, i) => i !== idx))}
+                  onRemove={() => handleRemoveMaterial(it.material)}
                 />
               ))}
             </div>
@@ -327,7 +519,11 @@ export default function SellScrapForm() {
                       id="online"
                       icon={CreditCard}
                       title="Pay Online (Razorpay)"
-                      text={payCfg.online_enabled ? "UPI, cards, netbanking" : "Coming soon — not configured yet"}
+                      text={
+                        payCfg.online_enabled
+                          ? "UPI, cards, netbanking"
+                          : "Coming soon — not configured yet"
+                      }
                       disabled={!payCfg.online_enabled}
                       active={form.payment_method === "online"}
                       onClick={() => setForm({ ...form, payment_method: "online" })}
@@ -340,9 +536,17 @@ export default function SellScrapForm() {
         </div>
 
         <div className="space-y-4 lg:sticky lg:top-8 lg:self-start">
-          <div className="rounded-2xl bg-amber-950 p-6 text-amber-50 shadow-sm border border-amber-800/60" data-testid="earnings-panel">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">Estimated Earnings</p>
-            <p className="mt-3 font-mono text-4xl font-extrabold text-[#FFCA20]" data-testid="estimated-earnings">
+          <div
+            className="rounded-2xl bg-amber-950 p-6 text-amber-50 shadow-sm border border-amber-800/60"
+            data-testid="earnings-panel"
+          >
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-200/80">
+              Estimated Earnings
+            </p>
+            <p
+              className="mt-3 font-mono text-4xl font-extrabold text-[#FFCA20]"
+              data-testid="estimated-earnings"
+            >
               {inr(earnings)}
             </p>
             <dl className="mt-6 space-y-2 text-sm">
@@ -351,7 +555,9 @@ export default function SellScrapForm() {
                   <dt className="text-amber-200/75">{i.material}</dt>
                   <dd className="font-mono font-bold text-white">
                     {i.unit === "Piece"
-                      ? `${parseFloat(i.weight) || 0} ${((parseFloat(i.weight) || 0) === 1 ? "piece" : "pieces")}`
+                      ? `${parseFloat(i.weight) || 0} ${
+                          (parseFloat(i.weight) || 0) === 1 ? "piece" : "pieces"
+                        }`
                       : kg(toKg(i))}
                   </dd>
                 </div>
@@ -364,20 +570,28 @@ export default function SellScrapForm() {
               )}
               <div className="flex justify-between border-t border-amber-800/80 pt-2">
                 <dt className="text-amber-200/75">Total weight</dt>
-                <dd className="font-mono font-bold text-white" data-testid="weight-kg-display">
+                <dd
+                  className="font-mono font-bold text-white"
+                  data-testid="weight-kg-display"
+                >
                   {kg(totalKg)}
                 </dd>
               </div>
               {fee > 0 && (
                 <div className="flex justify-between">
                   <dt className="text-amber-200/75">Service fee</dt>
-                  <dd className="font-mono font-bold text-white" data-testid="service-fee-display">
+                  <dd
+                    className="font-mono font-bold text-white"
+                    data-testid="service-fee-display"
+                  >
                     {inr(fee)}
                   </dd>
                 </div>
               )}
             </dl>
-            <p className="mt-4 text-xs text-amber-200/65">Minimum pickup: {settings.min_pickup_kg} kg</p>
+            <p className="mt-4 text-xs text-amber-200/65">
+              Minimum pickup: {settings.min_pickup_kg} kg
+            </p>
           </div>
 
           <button
@@ -386,10 +600,27 @@ export default function SellScrapForm() {
             disabled={busy || !items.length || !form.district}
             className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#FFCA20] hover:bg-[#f5be0f] border border-amber-400/70 px-5 text-sm font-black text-amber-950 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Request Pickup
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4" />
+            )}{" "}
+            Request Pickup
           </button>
         </div>
       </form>
+
+      {activeMaterial && (
+        <QuantityPopupDialog
+          material={activeMaterial}
+          rate={settings.rates[activeMaterial] || 0}
+          initialItem={existingActiveItem}
+          isEditing={Boolean(existingActiveItem)}
+          onClose={() => setActiveMaterial(null)}
+          onConfirm={handleConfirmQuantity}
+          onRemove={() => handleRemoveMaterial(activeMaterial)}
+        />
+      )}
     </div>
   );
 }
