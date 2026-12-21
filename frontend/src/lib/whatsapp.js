@@ -25,7 +25,7 @@ export function buildWelcomeWhatsAppMessage(user) {
   const org = user?.organization ? `\nOrganization: ${user.organization}` : "";
 
   return [
-    `*Welcome to ReLoop!*`,
+    `*Welcome to ScrapFlow!*`,
     `Hello ${name}, your session is now active.`,
     `Account: ${user?.email || ""}`,
     `Role: ${role}${district}${org}`,
@@ -42,7 +42,7 @@ export function buildBookingWhatsAppMessage(pickup, overrideStatus = null) {
     "";
 
   const lines = [
-    `*ReLoop Pickup Update — ${statusLabel}*`,
+    `*ScrapFlow Pickup Update — ${statusLabel}*`,
     `Hello ${customerName},`,
     `Order ID: ${pickup?.id || "—"}`,
     `Status: ${statusLabel}`,
