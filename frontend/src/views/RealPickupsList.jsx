@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { CheckCircle2, Image as ImageIcon, DollarSign, XCircle, RotateCcw, QrCode, Banknote, RefreshCw } from "lucide-react";
+import {
+  CheckCircle2,
+  Image as ImageIcon,
+  DollarSign,
+  XCircle,
+  RotateCcw,
+  QrCode,
+  Banknote,
+  RefreshCw,
+  MessageCircle,
+} from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api, formatApiError } from "@/lib/api";
@@ -17,15 +27,83 @@ import { KycBanner } from "@/views/VerificationView";
 import { PICKUP_COLUMNS } from "@/views/UserPickupsList";
 
 const FINAL = ["Completed", "Cancelled", "Returned"];
+const ADMIN_WHATSAPP_NUMBER = "919360380276";
 
-const CANCEL_REASONS = ["Booked by mistake", "Customer unavailable", "Timing issue", "Scrap not ready", "Other"];
-const RETURN_REASONS = ["Weight/material mismatch", "Contaminated items", "Settlement dispute", "Customer requested return", "Other"];
+const CANCEL_REASONS = [
+  "Booked by mistake",
+  "Customer unavailable",
+  "Timing issue",
+  "Scrap not ready",
+  "Other",
+];
+const RETURN_REASONS = [
+  "Weight/material mismatch",
+  "Contaminated items",
+  "Settlement dispute",
+  "Customer requested return",
+  "Other",
+];
 
 const sum = (rows, pred) => rows.filter(pred).reduce((a, p) => a + p.amount, 0);
 
+function buildWhatsAppMessage(pickup, overrideStatus = null) {
+  const statusLabel = overrideStatus || pickup.status || "Updated";
+  const pickupDateText = pickup.preferred_date
+    ? fmtDate(pickup.preferred_date)
+    : pickup.created_at
+      ? fmtDate(pickup.created_at)
+      : "Not specified";
+
+  const reason =
+    pickup.returned_reason ||
+    pickup.cancelled_reason ||
+    pickup.reason ||
+    "";
+
+  const lines = [
+    `*ReLoop Pickup Update — ${statusLabel}*`,
+    `Order ID: ${pickup.id}`,
+    `Status: ${statusLabel}`,
+    `Material: ${pickup.material || "—"}`,
+    `Weight: ${kg(pickup.weight_kg || 0)}`,
+    `Amount: ${inr(pickup.amount || 0)}`,
+    `Pickup Date: ${pickupDateText}`,
+    `District: ${pickup.district || "—"}`,
+    `Address: ${pickup.address || "—"}`,
+    `Customer: ${pickup.customer_name || pickup.customer_email || "—"}${
+      pickup.phone ? ` (${pickup.phone})` : ""
+    }`,
+  ];
+
+  if (pickup.assigned_name) {
+    lines.push(`Partner: ${pickup.assigned_name}`);
+  }
+
+  if (statusLabel === "Completed") {
+    lines.push(
+      `Settled At: ${pickup.settled_at ? fmtDate(pickup.settled_at) : fmtDate(new Date().toISOString())}`
+    );
+  }
+
+  if ((statusLabel === "Cancelled" || statusLabel === "Returned") && reason) {
+    lines.push(`Reason: ${reason}`);
+  }
+
+  return lines.join("\n");
+}
+
+function sendWhatsAppDirect(pickup, overrideStatus = null) {
+  const text = buildWhatsAppMessage(pickup, overrideStatus);
+  const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
 const PhotosDialog = ({ photos, onClose }) => (
   <Dialog open onOpenChange={onClose}>
-    <DialogContent className="max-w-lg rounded-2xl border border-amber-200 bg-[#FFFDF7]" data-testid="photos-dialog">
+    <DialogContent
+      className="max-w-lg rounded-2xl border border-amber-200 bg-[#FFFDF7]"
+      data-testid="photos-dialog"
+    >
       <DialogHeader>
         <DialogTitle className="text-amber-950">Scrap Uploaded Photos</DialogTitle>
       </DialogHeader>
@@ -56,11 +134,15 @@ const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
 
   const submit = async (e) => {
     e.preventDefault();
-    const reason = preset === "Other" ? notes.trim() : [preset, notes.trim()].filter(Boolean).join(" - ");
+    const reason =
+      preset === "Other" ? notes.trim() : [preset, notes.trim()].filter(Boolean).join(" - ");
     if (!reason) return toast.error("Please select or enter a reason");
     setBusy(true);
     try {
-      const { data } = await api.put(`/scrap/pickups/${pickup.id}/status`, { status: mode, reason });
+      const { data } = await api.put(`/scrap/pickups/${pickup.id}/status`, {
+        status: mode,
+        reason,
+      });
       toast.success(`Pickup ${pickup.id} marked as ${mode}`);
       onSuccess(data);
       onClose();
@@ -81,13 +163,22 @@ const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-amber-800/80">Reason</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-amber-800/80">
+              Reason
+            </label>
             <div className="mt-1.5">
-              <UiSelect value={preset} onChange={setPreset} placeholder="Select reason" options={options} />
+              <UiSelect
+                value={preset}
+                onChange={setPreset}
+                placeholder="Select reason"
+                options={options}
+              />
             </div>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-amber-800/80">Details</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-amber-800/80">
+              Details
+            </label>
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -111,7 +202,8 @@ const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
                 isReturn ? "bg-orange-600 hover:bg-orange-700" : "bg-rose-600 hover:bg-rose-700"
               }`}
             >
-              {busy && <RefreshCw className="h-4 w-4 animate-spin" />} Confirm {isReturn ? "Return" : "Cancel"}
+              {busy && <RefreshCw className="h-4 w-4 animate-spin" />} Confirm{" "}
+              {isReturn ? "Return" : "Cancel"}
             </button>
           </div>
         </form>
@@ -241,7 +333,9 @@ const PartnerCompleteDialog = ({ pickup, isAdmin, onClose, onSuccess }) => {
                       <img
                         src={
                           qrData.image_url ||
-                          `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrData.upi_uri)}`
+                          `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
+                            qrData.upi_uri
+                          )}`
                         }
                         alt="QR"
                         className="mx-auto h-40 w-40 rounded-lg border border-amber-200"
@@ -253,7 +347,10 @@ const PartnerCompleteDialog = ({ pickup, isAdmin, onClose, onSuccess }) => {
                           disabled={checkingQr}
                           className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-950 hover:bg-amber-100"
                         >
-                          <RefreshCw className={`h-3.5 w-3.5 ${checkingQr ? "animate-spin" : ""}`} /> Check Status
+                          <RefreshCw
+                            className={`h-3.5 w-3.5 ${checkingQr ? "animate-spin" : ""}`}
+                          />{" "}
+                          Check Status
                         </button>
                       ) : (
                         <Input
@@ -316,14 +413,27 @@ export default function RealPickupsList({ mode = "all" }) {
   const { data, loading, refresh, setData, lastSync } = usePolling(() =>
     api
       .get("/scrap/pickups/all", {
-        params: { role: user.role, email: undefined, assigned: mode === "assigned" ? "me" : undefined },
+        params: {
+          role: user.role,
+          email: undefined,
+          assigned: mode === "assigned" ? "me" : undefined,
+        },
       })
       .then((r) => r.data)
   );
 
+  const handleUpdatedRow = (updated, targetStatus = null) => {
+    setData((rows) => rows.map((r) => (r.id === updated.id ? updated : r)));
+    if (isAdmin) {
+      sendWhatsAppDirect(updated, targetStatus || updated.status);
+    }
+  };
+
   const assign = async (id, email) => {
     try {
-      const { data: updated } = await api.put(`/scrap/pickups/${id}/assign`, { delivery_email: email });
+      const { data: updated } = await api.put(`/scrap/pickups/${id}/assign`, {
+        delivery_email: email,
+      });
       setData((rows) => rows.map((r) => (r.id === id ? updated : r)));
       toast.success(`Order ${id} assigned to ${updated.assigned_name}`);
     } catch (err) {
@@ -337,8 +447,8 @@ export default function RealPickupsList({ mode = "all" }) {
         status: "Completed",
         cash_collected: true,
       });
-      setData((rows) => rows.map((r) => (r.id === id ? updated : r)));
       toast.success(`Order ${id} payment settled`);
+      handleUpdatedRow(updated, "Completed");
     } catch (err) {
       toast.error(formatApiError(err));
     }
@@ -348,14 +458,29 @@ export default function RealPickupsList({ mode = "all" }) {
   const all = data || [];
   const districts = [...new Set(all.map((p) => p.district))].sort();
   const rows = all.filter(
-    (p) => (status === "All" || p.status === status) && (district === "All" || p.district === district)
+    (p) =>
+      (status === "All" || p.status === status) &&
+      (district === "All" || p.district === district)
   );
 
   const columns = [
-    { label: "Order ID", render: (p) => <TrackButton id={p.id} onClick={() => setTracking(p.id)} /> },
+    {
+      label: "Order ID",
+      render: (p) => <TrackButton id={p.id} onClick={() => setTracking(p.id)} />,
+    },
     { label: "Material", key: "material" },
-    { label: "Weight (kg)", render: (p) => <span className="font-mono font-bold text-amber-950">{kg(p.weight_kg)}</span> },
-    { label: "Total Amount", render: (p) => <span className="font-mono font-bold text-amber-950">{inr(p.amount)}</span> },
+    {
+      label: "Weight (kg)",
+      render: (p) => (
+        <span className="font-mono font-bold text-amber-950">{kg(p.weight_kg)}</span>
+      ),
+    },
+    {
+      label: "Total Amount",
+      render: (p) => (
+        <span className="font-mono font-bold text-amber-950">{inr(p.amount)}</span>
+      ),
+    },
     {
       label: "Photos",
       render: (p) =>
@@ -383,7 +508,10 @@ export default function RealPickupsList({ mode = "all" }) {
         </>
       ),
     },
-    { label: "Status", render: (p) => <StatusBadge status={p.status} testId={`pickup-status-${p.id}`} /> },
+    {
+      label: "Status",
+      render: (p) => <StatusBadge status={p.status} testId={`pickup-status-${p.id}`} />,
+    },
     {
       label: "Actions / Pipeline",
       render: (p) => {
@@ -443,7 +571,11 @@ export default function RealPickupsList({ mode = "all" }) {
                   else
                     api
                       .put(`/scrap/pickups/${p.id}/status`, { status: v })
-                      .then((res) => setData((rows) => rows.map((r) => (r.id === p.id ? res.data : r))));
+                      .then((res) => {
+                        toast.success(`Pickup ${p.id} updated to ${v}`);
+                        handleUpdatedRow(res.data, v);
+                      })
+                      .catch((e) => toast.error(formatApiError(e)));
                 }}
                 className="h-8 w-[120px] text-xs"
                 options={STATUSES}
@@ -467,11 +599,29 @@ export default function RealPickupsList({ mode = "all" }) {
                 <RotateCcw className="h-3 w-3" /> Return
               </button>
             )}
+            {isAdmin && (
+              <button
+                type="button"
+                data-testid={`whatsapp-pickup-${p.id}`}
+                onClick={() => sendWhatsAppDirect(p)}
+                title="Send WhatsApp update to 9360380276"
+                className="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <MessageCircle className="h-3 w-3" /> WhatsApp
+              </button>
+            )}
           </div>
         );
       },
     },
-    { label: "Date", render: (p) => <span className="text-amber-800/75">{fmtDate(p.created_at)}</span> },
+    {
+      label: "Date",
+      render: (p) => (
+        <span className="text-amber-800/75">
+          {fmtDate(p.preferred_date || p.created_at)}
+        </span>
+      ),
+    },
   ];
 
   if (isAdmin) {
@@ -486,7 +636,10 @@ export default function RealPickupsList({ mode = "all" }) {
             onChange={(v) => assign(p.id, v)}
             className="h-9 w-[160px] text-xs"
             placeholder="Select partner"
-            options={partners.map((d) => ({ value: d.email, label: `${d.name} · ${d.vehicle_number}` }))}
+            options={partners.map((d) => ({
+              value: d.email,
+              label: `${d.name} · ${d.vehicle_number}`,
+            }))}
           />
         ),
     });
@@ -535,21 +688,27 @@ export default function RealPickupsList({ mode = "all" }) {
     <div className="space-y-6 rounded-3xl bg-[#FFFDF7] border border-amber-200/90 p-4 sm:p-6 shadow-xs">
       <PageHeader
         title={mode === "assigned" ? "My Assignments" : "Pickup Requests"}
-        subtitle="Live operations pipeline with cancel, return and QR collections."
+        subtitle="Live operations pipeline with cancel, return, QR collections, and WhatsApp dispatch to 9360380276."
       >
         <LiveSync lastSync={lastSync} onRefresh={refresh} />
       </PageHeader>
       {isDelivery && !verified && (
         <div className="space-y-2 rounded-2xl border border-amber-300/80 bg-amber-50/80 p-3.5">
           <KycBanner kyc={user.kyc} />
-          <Link to="/dashboard/verification" className="text-sm font-bold text-amber-900 underline hover:text-amber-950">
+          <Link
+            to="/dashboard/verification"
+            className="text-sm font-bold text-amber-900 underline hover:text-amber-950"
+          >
             Go to Verification →
           </Link>
         </div>
       )}
       <div className="grid gap-4 md:grid-cols-3">
         {metrics.map((m, i) => (
-          <div key={m.key} className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-1">
+          <div
+            key={m.key}
+            className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-1"
+          >
             <MetricCard {...m} index={i} testId={`pickups-metric-${m.key}`} />
           </div>
         ))}
@@ -560,13 +719,30 @@ export default function RealPickupsList({ mode = "all" }) {
           title="Orders"
           columns={columns}
           rows={rows}
-          searchKeys={["id", "customer_email", "material", "address", "district", "assigned_name"]}
+          searchKeys={[
+            "id",
+            "customer_email",
+            "material",
+            "address",
+            "district",
+            "assigned_name",
+          ]}
           exportName={mode === "assigned" ? "my-assignments" : "all-pickups"}
           exportColumns={PICKUP_COLUMNS}
           filters={
             <>
-              <UiSelect value={status} onChange={setStatus} options={["All", ...STATUSES]} className="w-[140px]" />
-              <UiSelect value={district} onChange={setDistrict} options={["All", ...districts]} className="w-[150px]" />
+              <UiSelect
+                value={status}
+                onChange={setStatus}
+                options={["All", ...STATUSES]}
+                className="w-[140px]"
+              />
+              <UiSelect
+                value={district}
+                onChange={setDistrict}
+                options={["All", ...districts]}
+                className="w-[150px]"
+              />
             </>
           }
         />
@@ -577,7 +753,7 @@ export default function RealPickupsList({ mode = "all" }) {
           pickup={completing}
           isAdmin={isAdmin}
           onClose={() => setCompleting(null)}
-          onSuccess={(u) => setData((rows) => rows.map((r) => (r.id === u.id ? u : r)))}
+          onSuccess={(u) => handleUpdatedRow(u, "Completed")}
         />
       )}
       {cancelling && (
@@ -585,7 +761,7 @@ export default function RealPickupsList({ mode = "all" }) {
           pickup={cancelling}
           mode="Cancelled"
           onClose={() => setCancelling(null)}
-          onSuccess={(u) => setData((rows) => rows.map((r) => (r.id === u.id ? u : r)))}
+          onSuccess={(u) => handleUpdatedRow(u, "Cancelled")}
         />
       )}
       {returning && (
@@ -593,7 +769,7 @@ export default function RealPickupsList({ mode = "all" }) {
           pickup={returning}
           mode="Returned"
           onClose={() => setReturning(null)}
-          onSuccess={(u) => setData((rows) => rows.map((r) => (r.id === u.id ? u : r)))}
+          onSuccess={(u) => handleUpdatedRow(u, "Returned")}
         />
       )}
       {viewPhotos && <PhotosDialog photos={viewPhotos} onClose={() => setViewPhotos(null)} />}

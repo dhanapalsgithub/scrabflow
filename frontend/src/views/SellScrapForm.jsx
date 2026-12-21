@@ -13,58 +13,94 @@ import { PhotoPicker } from "@/components/reloop/Files";
 import { UiSelect, DatePicker } from "@/components/reloop/Fields";
 
 const ICONS = { "Mixed Paper": FileText, Plastics: Package, "E-Waste": Cpu, Metals: Wrench };
+
+const PIECE_MATERIALS = new Set([
+  "Monitor",
+  "CPU",
+  "Laptop",
+  "Mobile / Tablet",
+  "Refrigerator (Single Door)",
+  "Refrigerator (Double Door)",
+  "Washing Machine (Top Load)",
+  "Washing Machine (Front Load)",
+  "Air Conditioner",
+  "TV (CRT / LCD / LED)",
+  "E-Waste / Appliances",
+]);
+
+const defaultUnitFor = (material) => (PIECE_MATERIALS.has(material) ? "Piece" : "Kg");
+
 const Label = ({ children }) => (
   <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-amber-800/80">{children}</label>
 );
-const toKg = (it) => (parseFloat(it.weight) || 0) * (it.unit === "Tons" ? 1000 : 1);
 
-const ItemRow = ({ item, rate, onChange, onRemove }) => (
-  <div
-    className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-white p-3"
-    data-testid={`item-row-${slug(item.material)}`}
-  >
-    <p className="min-w-[110px] flex-1 text-sm font-semibold text-amber-950">
-      {item.material}
-      <span className="block font-mono text-xs font-normal text-amber-800/70">{inr(rate)}/kg</span>
-    </p>
-    <Input
-      data-testid={`item-weight-${slug(item.material)}`}
-      type="number"
-      min="0.01"
-      step="0.01"
-      required
-      value={item.weight}
-      onChange={(e) => onChange({ ...item, weight: e.target.value })}
-      placeholder="0.00"
-      className={`${inputCls} w-28 border-amber-300 bg-white font-mono font-bold text-amber-950 focus:border-amber-500`}
-    />
-    <div className="flex rounded-xl border border-amber-200 bg-amber-50/60 p-1">
-      {["Kg", "Tons"].map((u) => (
-        <button
-          type="button"
-          key={u}
-          data-testid={`item-unit-${slug(item.material)}-${u.toLowerCase()}`}
-          onClick={() => onChange({ ...item, unit: u })}
-          className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
-            item.unit === u ? "bg-[#FFCA20] text-amber-950 font-bold" : "text-amber-800/75 hover:text-amber-950"
-          }`}
-        >
-          {u}
-        </button>
-      ))}
-    </div>
-    <span className="w-24 text-right font-mono text-sm font-bold text-emerald-700">{inr(toKg(item) * rate)}</span>
-    <button
-      type="button"
-      aria-label="Remove"
-      data-testid={`item-remove-${slug(item.material)}`}
-      onClick={onRemove}
-      className="grid h-8 w-8 place-items-center rounded-lg text-amber-700/60 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+const toKg = (it) => {
+  if (it.unit === "Piece") return 0;
+  return (parseFloat(it.weight) || 0) * (it.unit === "Tons" ? 1000 : 1);
+};
+
+const itemAmount = (it, rate) => {
+  const qty = parseFloat(it.weight) || 0;
+  const r = parseFloat(rate) || 0;
+  if (it.unit === "Piece") return qty * r;
+  const wkg = qty * (it.unit === "Tons" ? 1000 : 1);
+  return wkg * r;
+};
+
+const ItemRow = ({ item, rate, onChange, onRemove }) => {
+  const isPiece = item.unit === "Piece";
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-white p-3"
+      data-testid={`item-row-${slug(item.material)}`}
     >
-      <Trash2 className="h-4 w-4" />
-    </button>
-  </div>
-);
+      <p className="min-w-[110px] flex-1 text-sm font-semibold text-amber-950">
+        {item.material}
+        <span className="block font-mono text-xs font-normal text-amber-800/70">
+          {inr(rate)}/{isPiece ? "piece" : "kg"}
+        </span>
+      </p>
+      <Input
+        data-testid={`item-weight-${slug(item.material)}`}
+        type="number"
+        min={isPiece ? "1" : "0.01"}
+        step={isPiece ? "1" : "0.01"}
+        required
+        value={item.weight}
+        onChange={(e) => onChange({ ...item, weight: e.target.value })}
+        placeholder={isPiece ? "1" : "0.00"}
+        className={`${inputCls} w-28 border-amber-300 bg-white font-mono font-bold text-amber-950 focus:border-amber-500`}
+      />
+      <div className="flex rounded-xl border border-amber-200 bg-amber-50/60 p-1">
+        {(isPiece ? ["Piece", "Kg"] : ["Kg", "Tons", "Piece"]).map((u) => (
+          <button
+            type="button"
+            key={u}
+            data-testid={`item-unit-${slug(item.material)}-${u.toLowerCase()}`}
+            onClick={() => onChange({ ...item, unit: u })}
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+              item.unit === u ? "bg-[#FFCA20] text-amber-950 font-bold" : "text-amber-800/75 hover:text-amber-950"
+            }`}
+          >
+            {u}
+          </button>
+        ))}
+      </div>
+      <span className="w-24 text-right font-mono text-sm font-bold text-emerald-700">
+        {inr(itemAmount(item, rate))}
+      </span>
+      <button
+        type="button"
+        aria-label="Remove"
+        data-testid={`item-remove-${slug(item.material)}`}
+        onClick={onRemove}
+        className="grid h-8 w-8 place-items-center rounded-lg text-amber-700/60 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+      >
+        <Trash2 className="h-4 w-4" />
+      </button>
+    </div>
+  );
+};
 
 const PayOption = ({ id, icon: Icon, title, text, active, disabled, onClick }) => (
   <button
@@ -106,7 +142,10 @@ export default function SellScrapForm() {
   useEffect(() => {
     api.get("/settings").then((r) => {
       setSettings(r.data);
-      setItems([{ material: Object.keys(r.data.rates)[0], weight: "", unit: "Kg" }]);
+      const firstMat = Object.keys(r.data.rates)[0];
+      if (firstMat) {
+        setItems([{ material: firstMat, weight: "", unit: defaultUnitFor(firstMat) }]);
+      }
     });
     api.get("/payments/config").then((r) => setPayCfg(r.data));
   }, []);
@@ -119,17 +158,27 @@ export default function SellScrapForm() {
     setItems(
       items.some((i) => i.material === m)
         ? items.filter((i) => i.material !== m)
-        : [...items, { material: m, weight: "", unit: "Kg" }]
+        : [...items, { material: m, weight: "", unit: defaultUnitFor(m) }]
     );
+
   const totalKg = items.reduce((a, i) => a + toKg(i), 0);
-  const earnings = items.reduce((a, i) => a + toKg(i) * (settings.rates[i.material] || 0), 0);
+  const totalPieces = items.reduce(
+    (a, i) => (i.unit === "Piece" ? a + (parseFloat(i.weight) || 0) : a),
+    0
+  );
+  const earnings = items.reduce(
+    (a, i) => a + itemAmount(i, settings.rates[i.material] || 0),
+    0
+  );
   const fee = payCfg.service_fee || 0;
   const minKg = settings.min_pickup_kg || 0;
 
   const submit = async (e) => {
     e.preventDefault();
     if (!items.length) return toast.error("Select at least one scrap type");
-    if (minKg > 0 && totalKg < minKg) return toast.error(`Minimum pickup weight is ${minKg} kg`);
+    if (minKg > 0 && totalKg > 0 && totalKg < minKg) {
+      return toast.error(`Minimum pickup weight is ${minKg} kg`);
+    }
     setBusy(true);
     try {
       const body = {
@@ -154,7 +203,7 @@ export default function SellScrapForm() {
     <div className="rounded-3xl bg-[#FFFDF7] border border-amber-200/90 p-4 sm:p-6 shadow-xs">
       <PageHeader
         title="Sell Your Scrap"
-        subtitle="Add one or more scrap types in a single pickup. Earnings are calculated instantly from live rates."
+        subtitle="Add weight-based (Kg/Tons) or per-piece items (TV, Laptop, AC, appliances) in a single pickup."
       />
       <form onSubmit={submit} className="grid gap-6 lg:grid-cols-3" data-testid="sell-scrap-form">
         <div className="lg:col-span-2 rounded-2xl border border-amber-200/80 bg-white p-1">
@@ -164,6 +213,7 @@ export default function SellScrapForm() {
               {materials.map((m) => {
                 const Icon = ICONS[m] || Recycle;
                 const active = items.some((i) => i.material === m);
+                const isPieceDefault = defaultUnitFor(m) === "Piece";
                 return (
                   <button
                     type="button"
@@ -184,7 +234,9 @@ export default function SellScrapForm() {
                     )}
                     <Icon className={`h-5 w-5 ${active ? "text-amber-950" : "text-amber-700/70"}`} />
                     <p className="mt-3 text-sm font-semibold text-amber-950">{m}</p>
-                    <p className="font-mono text-xs text-amber-800/75">{inr(settings.rates[m])}/kg</p>
+                    <p className="font-mono text-xs text-amber-800/75">
+                      {inr(settings.rates[m])}/{isPieceDefault ? "piece" : "kg"}
+                    </p>
                   </button>
                 );
               })}
@@ -297,9 +349,19 @@ export default function SellScrapForm() {
               {items.map((i) => (
                 <div key={i.material} className="flex justify-between">
                   <dt className="text-amber-200/75">{i.material}</dt>
-                  <dd className="font-mono font-bold text-white">{kg(toKg(i))}</dd>
+                  <dd className="font-mono font-bold text-white">
+                    {i.unit === "Piece"
+                      ? `${parseFloat(i.weight) || 0} ${((parseFloat(i.weight) || 0) === 1 ? "piece" : "pieces")}`
+                      : kg(toKg(i))}
+                  </dd>
                 </div>
               ))}
+              {totalPieces > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-amber-200/75">Total pieces</dt>
+                  <dd className="font-mono font-bold text-white">{totalPieces}</dd>
+                </div>
+              )}
               <div className="flex justify-between border-t border-amber-800/80 pt-2">
                 <dt className="text-amber-200/75">Total weight</dt>
                 <dd className="font-mono font-bold text-white" data-testid="weight-kg-display">

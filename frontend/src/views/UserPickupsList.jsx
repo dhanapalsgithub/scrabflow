@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Image as ImageIcon } from "lucide-react";
+import { Image as ImageIcon, MessageCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api, formatApiError } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { usePolling } from "@/hooks/usePolling";
 import { inr, kg, fmtDate, STATUSES, slug, inputCls } from "@/lib/format";
 import { PageHeader, StatusBadge, LoadingBlock } from "@/components/reloop/Primitives";
@@ -12,6 +13,7 @@ import { DataTable } from "@/components/reloop/DataTable";
 import { PickupTimeline, TrackButton } from "@/components/reloop/PickupTimeline";
 import { payOnline } from "@/lib/razorpay";
 import { UiSelect } from "@/components/reloop/Fields";
+import { sendWelcomeWhatsApp } from "@/lib/whatsapp";
 
 const PhotosDialog = ({ photos, onClose }) => (
   <Dialog open onOpenChange={onClose}>
@@ -37,7 +39,13 @@ const PhotosDialog = ({ photos, onClose }) => (
   </Dialog>
 );
 
-const CANCEL_REASONS = ["Booked by mistake", "Customer unavailable", "Timing issue", "Scrap not ready", "Other"];
+const CANCEL_REASONS = [
+  "Booked by mistake",
+  "Customer unavailable",
+  "Timing issue",
+  "Scrap not ready",
+  "Other",
+];
 
 const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
   const [preset, setPreset] = useState("");
@@ -46,11 +54,15 @@ const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
 
   const submit = async (e) => {
     e.preventDefault();
-    const reason = preset === "Other" ? notes.trim() : [preset, notes.trim()].filter(Boolean).join(" - ");
+    const reason =
+      preset === "Other" ? notes.trim() : [preset, notes.trim()].filter(Boolean).join(" - ");
     if (!reason) return toast.error("Please select or enter a reason");
     setBusy(true);
     try {
-      const { data } = await api.put(`/scrap/pickups/${pickup.id}/status`, { status: mode, reason });
+      const { data } = await api.put(`/scrap/pickups/${pickup.id}/status`, {
+        status: mode,
+        reason,
+      });
       toast.success(`Pickup ${pickup.id} marked as ${mode}`);
       onSuccess(data);
       onClose();
@@ -69,7 +81,9 @@ const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-amber-800/80">Reason</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-amber-800/80">
+              Reason
+            </label>
             <div className="mt-1.5">
               <UiSelect
                 value={preset}
@@ -80,7 +94,9 @@ const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
             </div>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-amber-800/80">Details</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-amber-800/80">
+              Details
+            </label>
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -114,7 +130,10 @@ const CancelReturnDialog = ({ pickup, mode, onClose, onSuccess }) => {
 const PayCell = ({ p, onPaid }) => {
   if (p.payment_status === "paid") {
     return (
-      <span className="text-xs font-semibold text-emerald-700" data-testid={`payment-status-${p.id}`}>
+      <span
+        className="text-xs font-semibold text-emerald-700"
+        data-testid={`payment-status-${p.id}`}
+      >
         Fee paid
       </span>
     );
@@ -122,7 +141,11 @@ const PayCell = ({ p, onPaid }) => {
   if (p.payment_status === "waived") {
     return <span className="text-xs text-amber-800/70">Fee waived</span>;
   }
-  if (p.payment_status !== "pending" || p.status === "Cancelled" || p.status === "Returned") {
+  if (
+    p.payment_status !== "pending" ||
+    p.status === "Cancelled" ||
+    p.status === "Returned"
+  ) {
     return <span className="text-xs text-amber-700/50">No fee</span>;
   }
   if (p.payment_method === "online") {
@@ -162,6 +185,7 @@ export const PICKUP_COLUMNS = [
 ];
 
 export default function UserPickupsList() {
+  const { user } = useAuth();
   const FINAL_OTP = ["Completed", "Cancelled", "Returned"];
   const [filter, setFilter] = useState("All");
   const [tracking, setTracking] = useState(null);
@@ -176,10 +200,23 @@ export default function UserPickupsList() {
   const rows = list.filter((p) => filter === "All" || p.status === filter);
 
   const columns = [
-    { label: "Order ID", render: (p) => <TrackButton id={p.id} onClick={() => setTracking(p.id)} /> },
+    {
+      label: "Order ID",
+      render: (p) => <TrackButton id={p.id} onClick={() => setTracking(p.id)} />,
+    },
     { label: "Material", key: "material" },
-    { label: "Weight", render: (p) => <span className="font-mono font-bold text-amber-950">{kg(p.weight_kg)}</span> },
-    { label: "Earnings", render: (p) => <span className="font-mono font-bold text-amber-950">{inr(p.amount)}</span> },
+    {
+      label: "Weight",
+      render: (p) => (
+        <span className="font-mono font-bold text-amber-950">{kg(p.weight_kg)}</span>
+      ),
+    },
+    {
+      label: "Earnings",
+      render: (p) => (
+        <span className="font-mono font-bold text-amber-950">{inr(p.amount)}</span>
+      ),
+    },
     {
       label: "Photos",
       render: (p) =>
@@ -189,7 +226,8 @@ export default function UserPickupsList() {
             onClick={() => setViewPhotos(p.photos)}
             className="flex items-center gap-1 rounded-lg bg-amber-100 border border-amber-300/70 px-2 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-200/80 transition-colors"
           >
-            <ImageIcon className="h-3.5 w-3.5 text-amber-700" /> {p.photos.length} photo{p.photos.length > 1 ? "s" : ""}
+            <ImageIcon className="h-3.5 w-3.5 text-amber-700" /> {p.photos.length} photo
+            {p.photos.length > 1 ? "s" : ""}
           </button>
         ) : (
           <span className="text-xs text-amber-700/50">No photos</span>
@@ -205,7 +243,12 @@ export default function UserPickupsList() {
         </>
       ),
     },
-    { label: "Status", render: (p) => <StatusBadge status={p.status} testId={`user-pickup-status-${p.id}`} /> },
+    {
+      label: "Status",
+      render: (p) => (
+        <StatusBadge status={p.status} testId={`user-pickup-status-${p.id}`} />
+      ),
+    },
     {
       label: "Pickup OTP",
       render: (p) =>
@@ -233,7 +276,12 @@ export default function UserPickupsList() {
           <span className="text-xs text-amber-700/50">Not assigned</span>
         ),
     },
-    { label: "Date", render: (p) => <span className="text-amber-800/75">{fmtDate(p.created_at)}</span> },
+    {
+      label: "Date",
+      render: (p) => (
+        <span className="text-amber-800/75">{fmtDate(p.created_at)}</span>
+      ),
+    },
     {
       label: "Action",
       render: (p) => (
@@ -255,14 +303,28 @@ export default function UserPickupsList() {
 
   return (
     <div className="rounded-3xl bg-[#FFFDF7] border border-amber-200/90 p-4 sm:p-6 shadow-xs">
-      <PageHeader title="My Pickups" subtitle="Status updates from our delivery partners appear here automatically.">
-        <LiveSync lastSync={lastSync} onRefresh={refresh} />
+      <PageHeader
+        title="My Pickups"
+        subtitle="Status updates from our delivery partners appear here automatically."
+      >
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            data-testid="welcome-whatsapp-btn"
+            onClick={() => sendWelcomeWhatsApp(user)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors cursor-pointer"
+          >
+            <MessageCircle className="h-3.5 w-3.5" /> Welcome WhatsApp
+          </button>
+          <LiveSync lastSync={lastSync} onRefresh={refresh} />
+        </div>
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap gap-2" data-testid="status-filter-tabs">
         {["All", ...STATUSES].map((s) => {
           const active = filter === s;
-          const count = s === "All" ? list.length : list.filter((p) => p.status === s).length;
+          const count =
+            s === "All" ? list.length : list.filter((p) => p.status === s).length;
           return (
             <button
               key={s}
@@ -293,16 +355,22 @@ export default function UserPickupsList() {
         />
       </div>
 
-      {tracking && <PickupTimeline pickupId={tracking} onClose={() => setTracking(null)} />}
+      {tracking && (
+        <PickupTimeline pickupId={tracking} onClose={() => setTracking(null)} />
+      )}
       {cancelling && (
         <CancelReturnDialog
           pickup={cancelling}
           mode="Cancelled"
           onClose={() => setCancelling(null)}
-          onSuccess={(u) => setData((prev) => (prev || []).map((r) => (r.id === u.id ? u : r)))}
+          onSuccess={(u) =>
+            setData((prev) => (prev || []).map((r) => (r.id === u.id ? u : r)))
+          }
         />
       )}
-      {viewPhotos && <PhotosDialog photos={viewPhotos} onClose={() => setViewPhotos(null)} />}
+      {viewPhotos && (
+        <PhotosDialog photos={viewPhotos} onClose={() => setViewPhotos(null)} />
+      )}
     </div>
   );
 }

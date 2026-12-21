@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+import httpx
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -156,7 +157,7 @@ class RegisterIn(BaseModel):
 class PickupItem(BaseModel):
     material: str = Field(min_length=2)
     weight: float = Field(gt=0)
-    unit: Literal["Kg", "Tons"] = "Kg"
+    unit: Literal["Kg", "Tons", "Piece"] = "Kg"
 
 
 class PickupCreate(BaseModel):
@@ -502,6 +503,138 @@ async def write_settings(body: SettingsUpdate, user: dict = Depends(require("adm
     await db.settings.update_one({"key": "global"}, {"$set": patch}, upsert=True)
     return await get_settings()
 
+NINJAS_METALS_URL = "https://api.api-ninjas.com/v1/metalsprice"
+FALLBACK_MARKET_RATES = {
+    "Mixed Paper": 14.0,
+    "Plastics": 18.0,
+    "E-Waste": 25.0,
+    "Metals": 42.0,
+    "Metal": 42.0,
+    "Paper": 14.0,
+    "Carton Box": 12.0,
+    "Cloth": 6.0,
+}
+
+# Once-daily in-memory cache per city: {city_lower: {"expires_at": datetime, "data": dict}}
+_market_cache: dict = {}
+MARKET_CACHE_TTL = timedelta(hours=24)
+
+
+async def _fetch_ninjas_metal_kg(client: httpx.AsyncClient, metal: str, api_key: str) -> Optional[float]:
+    try:
+        resp = await client.get(
+            NINJAS_METALS_URL,
+            params={"metal": metal, "currency": "INR", "unit": "kg"},
+            headers={"X-Api-Key": api_key},
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+        price = payload.get("price") if isinstance(payload, dict) else None
+        if price is not None:
+            val = float(price)
+            if val > 0:
+                return round(val, 2)
+    except Exception as exc:
+        logger.warning(f"API Ninjas {metal} fetch failed: {exc}")
+    return None
+
+
+async def _fetch_ninjas_rates() -> dict:
+    api_key = (os.environ.get("API_NINJAS_KEY") or "").strip().strip('"').strip("'")
+    if not api_key:
+        return {}
+
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        copper_kg = await _fetch_ninjas_metal_kg(client, "copper", api_key)
+        aluminum_kg = await _fetch_ninjas_metal_kg(client, "aluminum", api_key)
+
+    out = {}
+    if copper_kg is not None:
+        out["Copper"] = copper_kg
+    if aluminum_kg is not None:
+        out["Aluminum"] = aluminum_kg
+
+    # Scrap metal benchmark: apply a conservative scrap discount (e.g. 0.45x of raw metal price)
+    # and let admin review & edit freely in SettingsView before saving
+    metals = [v for v in (copper_kg, aluminum_kg) if v is not None]
+    if metals:
+        avg_metal = sum(metals) / len(metals)
+        scrap_metal_est = round(avg_metal * 0.45, 2)
+        out["Metals"] = scrap_metal_est
+        out["Metal"] = scrap_metal_est
+
+    return out
+
+
+async def _compute_completed_pickup_averages(city: str) -> dict:
+    match_stage = {"status": "Completed"}
+    if city:
+        match_stage["district"] = {"$regex": f"^{re.escape(city.strip())}$", "$options": "i"}
+
+    pickups = await db.pickups.find(match_stage, NO_ID).to_list(2000)
+    totals = defaultdict(lambda: {"amount_sum": 0.0, "kg_sum": 0.0})
+
+    for p in pickups:
+        for it in items_of(p):
+            mat = (it.get("material") or "").strip()
+            kg = float(it.get("weight_kg") or 0)
+            amt = float(it.get("amount") or 0)
+            if mat and kg > 0 and amt > 0:
+                totals[mat]["amount_sum"] += amt
+                totals[mat]["kg_sum"] += kg
+
+    avgs = {}
+    for mat, vals in totals.items():
+        if vals["kg_sum"] > 0:
+            avgs[mat] = round(vals["amount_sum"] / vals["kg_sum"], 2)
+    return avgs
+
+
+@api.get("/market-rates")
+async def get_market_rates(
+    city: str = Query(default="Chennai"),
+    refresh: bool = Query(default=False),
+    user: dict = Depends(current_user),
+):
+    cache_key = (city or "Chennai").strip().lower()
+    now = datetime.now(timezone.utc)
+
+    cached = _market_cache.get(cache_key)
+    if not refresh and cached and cached["expires_at"] > now:
+        return cached["data"]
+
+    settings_doc = await get_settings()
+    current_rates = settings_doc.get("rates") or {}
+
+    ninjas_rates = await _fetch_ninjas_rates()
+    pickup_avgs = await _compute_completed_pickup_averages(city)
+
+    merged_rates = {**FALLBACK_MARKET_RATES}
+    for k, v in current_rates.items():
+        if k not in merged_rates:
+            merged_rates[k] = float(v)
+    merged_rates.update(pickup_avgs)
+    merged_rates.update(ninjas_rates)
+
+    sources = []
+    if ninjas_rates:
+        sources.append("api_ninjas")
+    if pickup_avgs:
+        sources.append("completed_pickups_avg")
+    if not sources:
+        sources.append("fallback")
+
+    payload = {
+        "city": city,
+        "source": "+".join(sources),
+        "updated_at": now.isoformat(),
+        "rates": merged_rates,
+    }
+    _market_cache[cache_key] = {
+        "expires_at": now + MARKET_CACHE_TTL,
+        "data": payload,
+    }
+    return payload
 
 # ---------- Pickups ----------
 @api.get("/scrap/pickups/all")
@@ -537,12 +670,18 @@ async def create_pickup(body: PickupCreate, user: dict = Depends(require("public
         if it.material in seen:
             raise HTTPException(400, f"{it.material} is added twice")
         seen.add(it.material)
-        wkg = round(it.weight * 1000 if it.unit == "Tons" else it.weight, 2)
         rate = float(settings["rates"][it.material])
-        items.append({"material": it.material, "weight": it.weight, "unit": it.unit, "weight_kg": wkg, "rate": rate, "amount": round(wkg * rate, 2)})
+        if it.unit == "Piece":
+            wkg = 0.0
+            amount = round(it.weight * rate, 2)
+        else:
+            wkg = round(it.weight * 1000 if it.unit == "Tons" else it.weight, 2)
+            amount = round(wkg * rate, 2)
+        items.append({"material": it.material, "weight": it.weight, "unit": it.unit, "weight_kg": wkg, "rate": rate, "amount": amount})
     weight_kg = round(sum(i["weight_kg"] for i in items), 2)
-    if weight_kg < float(settings.get("min_pickup_kg", 0)):
-        raise HTTPException(400, f"Minimum pickup weight is {settings.get('min_pickup_kg')} kg")
+    min_kg = float(settings.get("min_pickup_kg", 0))
+    if weight_kg > 0 and weight_kg < min_kg:
+        raise HTTPException(400, f"Minimum pickup weight is {min_kg} kg")
     fee = float(settings.get("service_fee", 0))
     if body.payment_method == "online" and fee > 0 and not razorpay_enabled():
         raise HTTPException(400, "Online payment is not available yet. Please choose Cash on Delivery.")
