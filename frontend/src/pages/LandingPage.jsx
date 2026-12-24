@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 
+const WHATSAPP_NUMBER = '919360380276';
+const WHATSAPP_DISPLAY = '+91 93603 80276';
+
 const LINEAR_STREAM_ITEMS = [
   'Pickup Scheduled',
   'LiveSync Active',
@@ -18,6 +21,61 @@ const WASTE_CATALOG = [
   { id: 'e-waste', name: 'E-Waste / Appliances', unit: 'unit', defaultRate: 85 },
   { id: 'custom', name: 'Custom Waste Type', unit: 'kg', defaultRate: 20 },
 ];
+
+const FAQ_ITEMS = [
+  {
+    q: 'How does SCRAP FLOW work?',
+    a: 'Simply book a pickup, select your scrap categories, choose a convenient time, and our collection team will visit your doorstep, weigh the materials and calculate the value.',
+  },
+  {
+    q: 'Do you provide doorstep pickup?',
+    a: 'Yes. Customers can schedule a pickup at their home, office, or business location, subject to service availability.',
+  },
+  {
+    q: 'Can I schedule a pickup in advance?',
+    a: 'Yes. You can select an available pickup date and time through our booking service.',
+  },
+  {
+    q: 'How is the scrap price calculated?',
+    a: 'Scrap prices depend on the material type, quality, condition and current market rates.',
+  },
+  {
+    q: 'How do you weigh the scrap?',
+    a: 'Our collection team uses a weighing scale to measure the quantity. Customers can verify the weight during collection.',
+  },
+  {
+    q: 'How will I receive payment?',
+    a: 'Payment can be made through the payment methods supported by SCRAP FLOW, such as UPI, bank transfer or cash, depending on availability.',
+  },
+  {
+    q: 'Can scrap prices change?',
+    a: 'Yes. Scrap prices may change based on market conditions. The applicable price will be communicated before completing the transaction.',
+  },
+  {
+    q: 'What happens to my scrap after pickup?',
+    a: 'Your scrap is transported to our collection facility, where it is sorted by material type. Recyclable materials are prepared and sent to appropriate recycling partners for further processing.',
+  },
+  {
+    q: 'Will my scrap be recycled?',
+    a: 'Our goal is to maximise recycling and reuse. Materials are directed to suitable recycling or recovery channels depending on their type and condition.',
+  },
+  {
+    q: 'Can I cancel my pickup booking?',
+    a: 'Yes. You can request cancellation before the collection team arrives, subject to our cancellation policy.',
+  },
+  {
+    q: 'What if the collection team does not arrive?',
+    a: 'Please contact SCRAP FLOW customer support with your booking details so our team can assist you.',
+  },
+  {
+    q: 'How can I contact SCRAP FLOW?',
+    a: 'You can contact our customer support through the phone number, WhatsApp (9360380276) or email listed on our website.',
+  },
+];
+
+function buildWhatsAppUrl(message) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
 
 function MascotBookingCartoon() {
   return (
@@ -137,6 +195,13 @@ export default function LandingPage({ onNavigateToLogin }) {
   const [customWasteName, setCustomWasteName] = useState('');
   const [quantity, setQuantity] = useState('10');
   const [ratePerUnit, setRatePerUnit] = useState('14');
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
+
+  // 24-Hour Quick Scrap Booking Card state
+  const [bookingCategory, setBookingCategory] = useState('Paper & Cardboard');
+  const [bookingWeight, setBookingWeight] = useState('10 kg');
+  const [bookingLocation, setBookingLocation] = useState('');
+  const [bookingSlot, setBookingSlot] = useState('Anytime (24/7 Slot)');
 
   const activeWaste =
     WASTE_CATALOG.find((item) => item.id === selectedWasteId) || WASTE_CATALOG[0];
@@ -157,6 +222,10 @@ export default function LandingPage({ onNavigateToLogin }) {
     selectedWasteId === 'custom'
       ? customWasteName.trim() || 'Custom Waste'
       : activeWaste.name;
+
+  const quickBookingWhatsAppMessage = `Hi SCRAPFLOW, I want to book a 24-hr scrap pickup.\n• Category: ${bookingCategory}\n• Approx Qty: ${bookingWeight || 'Not specified'}\n• Pickup Slot: ${bookingSlot}\n• Area/Address: ${bookingLocation.trim() || 'Will share location'}`;
+
+  const calculatorWhatsAppMessage = `Hi SCRAPFLOW, I estimated my scrap value:\n• Material: ${displayWasteLabel}\n• Quantity: ${parsedQty} ${activeWaste.unit}\n• Rate: ₹${parsedRate}/${activeWaste.unit}\n• Estimated Total: ₹${estimatedValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}\nPlease schedule a pickup.`;
 
   return (
     <div className="min-h-screen bg-[#FFFDF7] text-neutral-900 flex flex-col font-sans overflow-x-clip">
@@ -230,6 +299,7 @@ export default function LandingPage({ onNavigateToLogin }) {
             >
               Safety &amp; Sync
             </button>
+            <a href="#faq" className="hover:text-black transition">FAQ</a>
           </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -258,7 +328,7 @@ export default function LandingPage({ onNavigateToLogin }) {
             {/* Left Content + Motion Picture */}
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFCA20]/45 border border-amber-300 text-neutral-900 text-xs font-bold uppercase tracking-wider">
-                LiveSync Enabled • Web &amp; Android
+                24-Hour Booking • WhatsApp Support • LiveSync
               </div>
 
               <h1 className="text-4xl md:text-6xl font-black tracking-tight text-neutral-900 leading-[1.1]">
@@ -281,19 +351,20 @@ export default function LandingPage({ onNavigateToLogin }) {
                 >
                   Open Dashboard →
                 </button>
+                <a
+                  href={buildWhatsAppUrl('Hi SCRAPFLOW, I want to book a scrap pickup.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-base text-center transition shadow-md"
+                >
+                  WhatsApp: {WHATSAPP_DISPLAY}
+                </a>
                 <button
                   type="button"
                   onClick={() => setIsWorkflowOpen(true)}
                   className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#FFF7D6] border-2 border-neutral-900 hover:bg-neutral-900 hover:text-white text-neutral-900 font-bold text-base text-center transition cursor-pointer"
                 >
                   How It Works
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsSafetyOpen(true)}
-                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-white border-2 border-[#183B6B] hover:bg-[#183B6B] hover:text-white text-[#183B6B] font-bold text-base text-center transition cursor-pointer"
-                >
-                  Safety &amp; Sync
                 </button>
               </div>
 
@@ -374,53 +445,110 @@ export default function LandingPage({ onNavigateToLogin }) {
               </div>
             </div>
 
-            {/* Right Quick-Action Card */}
+            {/* Right 24-Hour Quick-Booking Card */}
             <div className="lg:col-span-5">
-              <div className="bg-[#FFFDF5] rounded-3xl shadow-xl border border-amber-200 p-8 space-y-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-black text-neutral-900">Get Started Now</h2>
-                  <span className="px-3 py-1 rounded-full bg-[#FFCA20]/40 text-neutral-900 text-xs font-bold">
-                    Live
+              <div className="bg-[#FFFDF5] rounded-3xl shadow-xl border border-amber-200 p-7 sm:p-8 space-y-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-xl font-black text-neutral-900">Book Scrap — 24 Hrs</h2>
+                    <p className="text-xs text-neutral-600 mt-0.5">
+                      Schedule anytime via WhatsApp or Dashboard
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold whitespace-nowrap">
+                    ● 24/7 Open
                   </span>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#FFF7D6] border border-amber-200/80">
-                    <span className="w-3 h-3 rounded-full bg-[#EAB308] shrink-0"></span>
+                <div className="space-y-3.5">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                      Scrap Category
+                    </label>
+                    <select
+                      value={bookingCategory}
+                      onChange={(e) => setBookingCategory(e.target.value)}
+                      className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-bold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                    >
+                      {WASTE_CATALOG.map((item) => (
+                        <option key={item.id} value={item.name}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <p className="text-xs font-semibold text-amber-900/70">PICKUP TIMELINE</p>
-                      <p className="text-sm font-bold text-neutral-900">Real-time collection tracking</p>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                        Approx. Qty
+                      </label>
+                      <input
+                        type="text"
+                        value={bookingWeight}
+                        onChange={(e) => setBookingWeight(e.target.value)}
+                        placeholder="e.g. 15 kg"
+                        className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                        Pickup Slot
+                      </label>
+                      <select
+                        value={bookingSlot}
+                        onChange={(e) => setBookingSlot(e.target.value)}
+                        className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                      >
+                        <option value="Anytime (24/7 Slot)">Anytime (24/7)</option>
+                        <option value="Morning (8 AM – 12 PM)">Morning (8–12)</option>
+                        <option value="Afternoon (12 PM – 4 PM)">Afternoon (12–4)</option>
+                        <option value="Evening (4 PM – 8 PM)">Evening (4–8)</option>
+                      </select>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-[#FFF7D6] border border-amber-200/80">
-                    <span className="w-3 h-3 rounded-full bg-[#183B6B] shrink-0"></span>
-                    <div>
-                      <p className="text-xs font-semibold text-amber-900/70">VERIFICATION</p>
-                      <p className="text-sm font-bold text-neutral-900">Instant entry checks &amp; controls</p>
-                    </div>
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                      Pickup Area / Address
+                    </label>
+                    <input
+                      type="text"
+                      value={bookingLocation}
+                      onChange={(e) => setBookingLocation(e.target.value)}
+                      placeholder="Enter your area or street"
+                      className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                    />
                   </div>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-2.5 pt-1">
+                  <a
+                    href={buildWhatsAppUrl(quickBookingWhatsAppMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm transition shadow-xs flex items-center justify-center gap-2"
+                  >
+                    Book on WhatsApp ({WHATSAPP_DISPLAY}) →
+                  </a>
                   <button
                     type="button"
                     onClick={() => setIsCalculatorOpen(true)}
-                    className="w-full py-3.5 rounded-2xl bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-sm transition cursor-pointer shadow-xs"
+                    className="w-full py-3 rounded-2xl bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-sm transition cursor-pointer shadow-xs"
                   >
                     Value Your Waste
                   </button>
                   <button
                     type="button"
                     onClick={onNavigateToLogin}
-                    className="w-full py-4 rounded-2xl bg-neutral-900 hover:bg-black text-[#FFCA20] font-black text-base transition cursor-pointer"
+                    className="w-full py-3.5 rounded-2xl bg-neutral-900 hover:bg-black text-[#FFCA20] font-black text-sm transition cursor-pointer"
                   >
                     Continue to Login
                   </button>
                 </div>
 
                 <p className="text-center text-xs text-neutral-500">
-                  Powered by scrapflow • Instant access for authorized accounts
+                  Powered by scrapflow • Instant 24-hour doorstep booking
                 </p>
               </div>
             </div>
@@ -484,7 +612,6 @@ export default function LandingPage({ onNavigateToLogin }) {
         {/* Yellowish ScrapFlow Banner Section with /banner.png */}
         <section id="workflow" className="w-full bg-gradient-to-r from-[#FDE047] via-[#FFCA20] to-[#FACC15] text-neutral-900 py-14 md:py-16 border-y border-amber-400/60">
           <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-            {/* Left Rounded Visual Card using /banner.png from public folder */}
             <div className="md:col-span-6">
               <div className="relative rounded-2xl overflow-hidden bg-[#FFFDF2] border-2 border-amber-400/80 shadow-xl">
                 <img
@@ -496,7 +623,6 @@ export default function LandingPage({ onNavigateToLogin }) {
               </div>
             </div>
 
-            {/* Right Copy & Dark CTA */}
             <div className="md:col-span-6 space-y-5">
               <div>
                 <span className="inline-block px-3 py-1 rounded-full bg-white/85 text-neutral-900 text-xs font-black uppercase tracking-wider mb-2">
@@ -521,6 +647,14 @@ export default function LandingPage({ onNavigateToLogin }) {
                   <span>Go to Login</span>
                   <span aria-hidden="true">→</span>
                 </button>
+                <a
+                  href={buildWhatsAppUrl('Hi SCRAPFLOW, I need help booking a doorstep scrap pickup.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-7 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm md:text-base transition shadow-md"
+                >
+                  Chat on WhatsApp
+                </a>
                 <button
                   type="button"
                   onClick={() => setIsCalculatorOpen(true)}
@@ -532,6 +666,80 @@ export default function LandingPage({ onNavigateToLogin }) {
             </div>
           </div>
         </section>
+
+        {/* FAQ Section */}
+        <section id="faq" className="max-w-4xl mx-auto px-6 py-20">
+          <div className="text-center mb-12">
+            <span className="inline-block px-4 py-1 rounded-full bg-[#FFCA20]/40 text-neutral-900 text-xs font-black uppercase tracking-wider mb-3">
+              Help Center
+            </span>
+            <h2 className="text-3xl md:text-4xl font-black text-neutral-900">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-sm md:text-base text-neutral-600 mt-3 max-w-xl mx-auto">
+              Everything you need to know about booking, weighing, pricing, payments, and recycling with SCRAP FLOW.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={item.q}
+                  className={`rounded-2xl border transition ${
+                    isOpen
+                      ? 'border-amber-400 bg-[#FFF9E6] shadow-xs'
+                      : 'border-amber-200/80 bg-[#FFFDF5] hover:border-amber-300'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                    className="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                    aria-expanded={isOpen}
+                  >
+                    <span className="text-sm sm:text-base font-extrabold text-neutral-900">
+                      <span className="text-[#D97706] mr-2">Q{idx + 1}.</span>
+                      {item.q}
+                    </span>
+                    <span
+                      className={`h-7 w-7 rounded-full flex items-center justify-center shrink-0 font-black text-sm transition ${
+                        isOpen
+                          ? 'bg-neutral-900 text-[#FFCA20] rotate-45'
+                          : 'bg-[#FFCA20]/50 text-neutral-900'
+                      }`}
+                    >
+                      +
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 sm:px-6 pb-5 pt-0 text-sm text-neutral-700 leading-relaxed">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-10 rounded-3xl bg-[#183B6B] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div>
+              <h3 className="text-lg sm:text-xl font-black">Still have questions?</h3>
+              <p className="text-xs sm:text-sm text-amber-100 mt-1">
+                Reach SCRAP FLOW support anytime on WhatsApp at <strong>{WHATSAPP_DISPLAY}</strong>.
+              </p>
+            </div>
+            <a
+              href={buildWhatsAppUrl('Hi SCRAPFLOW support, I have a question about scrap pickup.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm text-center transition whitespace-nowrap"
+            >
+              WhatsApp Support →
+            </a>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
@@ -540,9 +748,29 @@ export default function LandingPage({ onNavigateToLogin }) {
           <span className="font-black text-neutral-900">
             SCRAP<span className="text-[#EAB308]">FLOW</span>
           </span>
+          <a
+            href={buildWhatsAppUrl('Hi SCRAPFLOW, I want to contact customer support.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-emerald-700 hover:text-emerald-800 transition"
+          >
+            WhatsApp: {WHATSAPP_DISPLAY}
+          </a>
           <span>© {new Date().getFullYear()} scrapflow. All rights reserved.</span>
         </div>
       </footer>
+
+      {/* Floating WhatsApp Button */}
+      <a
+        href={buildWhatsAppUrl('Hi SCRAPFLOW, I would like to book a scrap pickup.')}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        className="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-xs sm:text-sm shadow-xl flex items-center gap-2 transition"
+      >
+        <span className="h-2.5 w-2.5 rounded-full bg-white animate-pulse"></span>
+        WhatsApp • 9360380276
+      </a>
 
       {/* Value Your Waste Calculator Modal */}
       {isCalculatorOpen && (
@@ -654,6 +882,14 @@ export default function LandingPage({ onNavigateToLogin }) {
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
+              <a
+                href={buildWhatsAppUrl(calculatorWhatsAppMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:flex-1 py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm text-center transition"
+              >
+                Send on WhatsApp
+              </a>
               <button
                 type="button"
                 onClick={() => {
@@ -662,7 +898,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 }}
                 className="w-full sm:flex-1 py-3.5 px-5 rounded-2xl bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-sm transition cursor-pointer"
               >
-                Book Pickup Now →
+                Book Pickup →
               </button>
               <button
                 type="button"
