@@ -5,11 +5,6 @@ const WHATSAPP_DISPLAY = '+91 93603 80276';
 const CONTACT_EMAIL = 'scrapflow2026@gmail.com';
 
 const SOCIAL_LINKS = [
-  // {
-  //   name: 'LinkedIn',
-  //   url: 'https://www.linkedin.com/in/dhanapal-d-4b6984457/',
-  //   badge: 'in',
-  // },
   {
     name: 'Instagram',
     url: 'https://www.instagram.com/scrapflow2026/',
@@ -28,55 +23,86 @@ const SOCIAL_LINKS = [
 ];
 
 const LINEAR_STREAM_ITEMS = [
-  'Pickup Scheduled',
-  'LiveSync Active',
-  'Weight Verified',
-  'Hub Dispatched',
-  'Audit Trail Logged',
-  'Web & Android Sync',
+  'Twice-a-Week Fixed Schedule',
+  'IT & Corporate Office Pickups',
+  'A4 Papers & Confidential Waste',
+  'Packaging, Cartons & E-Waste',
+  'Zero Follow-Ups Needed',
+  'Web & Android LiveSync',
+];
+
+const IT_COLLECTION_ITEMS = [
+  {
+    icon: '📄',
+    title: 'A4 Papers & Documents',
+    desc: 'Bulk office paper, shredded documents, confidential waste — collected securely and responsibly.',
+  },
+  {
+    icon: '📦',
+    title: 'Packaging & Cartons',
+    desc: 'Cardboard boxes, courier packaging, wrappers, and general office packaging waste.',
+  },
+  {
+    icon: '💻',
+    title: 'E-Waste',
+    desc: 'Old keyboards, cables, monitors, printers, and IT peripherals — handled with care.',
+  },
+  {
+    icon: '♻️',
+    title: 'General Office Scrap',
+    desc: 'Plastic, metal, stationery waste, and other recyclable office materials.',
+  },
+];
+
+const IT_WHY_STATS = [
+  { num: '2×', lbl: 'Collections Every Week' },
+  { num: '0', lbl: 'Follow-Ups Needed' },
+  { num: '100%', lbl: 'Scheduled & Reliable' },
+  { num: '✓', lbl: 'Hassle-Free Service' },
 ];
 
 const WASTE_CATALOG = [
-  { id: 'paper-cardboard', name: 'Paper & Cardboard', unit: 'kg', defaultRate: 14 },
-  { id: 'plastic-pet', name: 'Plastic & PET Bottles', unit: 'kg', defaultRate: 12 },
+  { id: 'a4-paper-docs', name: 'A4 Papers & Documents', unit: 'kg', defaultRate: 14 },
+  { id: 'packaging-cartons', name: 'Packaging & Cartons', unit: 'kg', defaultRate: 12 },
+  { id: 'e-waste-it', name: 'E-Waste & IT Peripherals', unit: 'unit', defaultRate: 85 },
+  { id: 'general-office-scrap', name: 'General Office Scrap', unit: 'kg', defaultRate: 20 },
   { id: 'iron-steel', name: 'Iron & Steel Scrap', unit: 'kg', defaultRate: 28 },
   { id: 'copper-brass', name: 'Copper & Brass', unit: 'kg', defaultRate: 420 },
   { id: 'aluminum', name: 'Aluminum & Cans', unit: 'kg', defaultRate: 115 },
-  { id: 'e-waste', name: 'E-Waste / Appliances', unit: 'unit', defaultRate: 85 },
   { id: 'custom', name: 'Custom Waste Type', unit: 'kg', defaultRate: 20 },
 ];
 
 const FAQ_ITEMS = [
   {
-    q: 'How does SCRAP FLOW work?',
-    a: 'Simply book a pickup, select your scrap categories, choose a convenient time, and our collection team will visit your doorstep, weigh the materials and calculate the value.',
+    q: 'How does Scrapflow work for IT companies and corporate offices?',
+    a: 'Scrapflow provides a disciplined, twice-a-week scheduled scrap collection service straight to your office—covering A4 papers, packaging, e-waste, and general office scrap with zero follow-ups needed.',
   },
   {
-    q: 'Do you provide doorstep pickup?',
-    a: 'Yes. Customers can schedule a pickup at their home, office, or business location, subject to service availability.',
+    q: 'Do you provide doorstep pickup for offices and businesses?',
+    a: 'Yes. We show up on a fixed twice-a-week schedule at your office or business location, so your facilities team does not need to call or coordinate every time.',
   },
   {
-    q: 'Can I schedule a pickup in advance?',
-    a: 'Yes. You can select an available pickup date and time through our booking service.',
+    q: 'What office scrap items do you collect?',
+    a: 'We collect A4 papers and shredded/confidential documents, packaging and cartons, e-waste (keyboards, cables, monitors, printers, IT peripherals), and general recyclable office scrap.',
   },
   {
     q: 'How is the scrap price calculated?',
-    a: 'Scrap prices depend on the material type, quality, condition and current market rates.',
+    a: 'Scrap prices depend on the material type, quality, condition, and current market rates.',
   },
   {
     q: 'How do you weigh the scrap?',
-    a: 'Our collection team uses a weighing scale to measure the quantity. Customers can verify the weight during collection.',
+    a: 'Our collection team uses a weighing scale to measure the quantity. Customers and facility teams can verify the weight during collection.',
   },
   {
     q: 'How will I receive payment?',
-    a: 'Payment can be made through the payment methods supported by SCRAP FLOW, such as UPI, bank transfer or cash, depending on availability.',
+    a: 'Payment can be made through the payment methods supported by SCRAPFLOW, such as UPI, bank transfer, or cash, depending on availability and settlement terms.',
   },
   {
     q: 'Can scrap prices change?',
     a: 'Yes. Scrap prices may change based on market conditions. The applicable price will be communicated before completing the transaction.',
   },
   {
-    q: 'What happens to my scrap after pickup?',
+    q: 'What happens to my office scrap after pickup?',
     a: 'Your scrap is transported to our collection facility, where it is sorted by material type. Recyclable materials are prepared and sent to appropriate recycling partners for further processing.',
   },
   {
@@ -84,15 +110,15 @@ const FAQ_ITEMS = [
     a: 'Our goal is to maximise recycling and reuse. Materials are directed to suitable recycling or recovery channels depending on their type and condition.',
   },
   {
-    q: 'Can I cancel my pickup booking?',
-    a: 'Yes. You can request cancellation before the collection team arrives, subject to our cancellation policy.',
+    q: 'Who operates Scrapflow?',
+    a: 'Scrapflow operates under Sunbrook Private Limited, delivering reliable, scheduled, and hassle-free waste and scrap collection services.',
   },
   {
-    q: 'What if the collection team does not arrive?',
-    a: 'Please contact SCRAP FLOW customer support with your booking details so our team can assist you.',
+    q: 'What if we need a special pickup or schedule update?',
+    a: 'Please contact SCRAPFLOW customer support with your office details so our team can assist you.',
   },
   {
-    q: 'How can I contact SCRAP FLOW?',
+    q: 'How can I contact SCRAPFLOW?',
     a: `You can contact our customer support by phone, WhatsApp (${WHATSAPP_DISPLAY}), or email at ${CONTACT_EMAIL}.`,
   },
 ];
@@ -145,7 +171,7 @@ function YellowSocialIconsSequence({ variant = 'footer' }) {
 
 function MascotBookingCartoon() {
   return (
-    <svg viewBox="0 0 120 96" className="h-24 w-28 shrink-0" aria-label="Public user booking scrap cartoon">
+    <svg viewBox="0 0 120 96" className="h-24 w-28 shrink-0" aria-label="Office booking scrap cartoon">
       <circle cx="60" cy="48" r="40" fill="#FFF9E6" stroke="#FFCA20" strokeWidth="2.5" />
       <circle cx="48" cy="44" r="13" fill="#FDE68A" stroke="#183B6B" strokeWidth="2" />
       <path d="M35 41 C36 28, 60 28, 61 41 Z" fill="#183B6B" />
@@ -163,7 +189,7 @@ function MascotBookingCartoon() {
 
 function MascotPickupCartoon() {
   return (
-    <svg viewBox="0 0 120 96" className="h-24 w-28 shrink-0" aria-label="Delivery partner picking up waste cartoon">
+    <svg viewBox="0 0 120 96" className="h-24 w-28 shrink-0" aria-label="Delivery partner picking up office waste cartoon">
       <circle cx="60" cy="48" r="40" fill="#EFF6FF" stroke="#183B6B" strokeWidth="2.5" />
       <circle cx="38" cy="41" r="11" fill="#FDE68A" stroke="#183B6B" strokeWidth="2" />
       <path d="M27 38 C28 27, 48 27, 49 38 Z" fill="#FFCA20" stroke="#183B6B" strokeWidth="1.5" />
@@ -220,7 +246,7 @@ function MascotOtpCartoon() {
 
 function MascotCashCartoon() {
   return (
-    <svg viewBox="0 0 120 96" className="h-24 w-28 shrink-0" aria-label="Cash on delivery settlement mascot cartoon">
+    <svg viewBox="0 0 120 96" className="h-24 w-28 shrink-0" aria-label="Settlement mascot cartoon">
       <circle cx="60" cy="48" r="40" fill="#ECFDF5" stroke="#059669" strokeWidth="2.5" />
       <rect x="28" y="34" width="46" height="28" rx="5" fill="#10B981" stroke="#183B6B" strokeWidth="2" />
       <circle cx="51" cy="48" r="8" fill="#A7F3D0" stroke="#065F46" strokeWidth="1.5" />
@@ -257,17 +283,17 @@ export default function LandingPage({ onNavigateToLogin }) {
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
   const [isWorkflowOpen, setIsWorkflowOpen] = useState(false);
   const [isSafetyOpen, setIsSafetyOpen] = useState(false);
-  const [selectedWasteId, setSelectedWasteId] = useState('paper-cardboard');
+  const [selectedWasteId, setSelectedWasteId] = useState('a4-paper-docs');
   const [customWasteName, setCustomWasteName] = useState('');
   const [quantity, setQuantity] = useState('10');
   const [ratePerUnit, setRatePerUnit] = useState('14');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
-  // 24-Hour Quick Scrap Booking Card state
-  const [bookingCategory, setBookingCategory] = useState('Paper & Cardboard');
-  const [bookingWeight, setBookingWeight] = useState('10 kg');
+  // Office / 24-Hour Quick Scrap Booking Card state
+  const [bookingCategory, setBookingCategory] = useState('A4 Papers & Documents');
+  const [bookingWeight, setBookingWeight] = useState('25 kg');
   const [bookingLocation, setBookingLocation] = useState('');
-  const [bookingSlot, setBookingSlot] = useState('Anytime (24/7 Slot)');
+  const [bookingSlot, setBookingSlot] = useState('Twice-a-Week Fixed Schedule');
 
   const activeWaste =
     WASTE_CATALOG.find((item) => item.id === selectedWasteId) || WASTE_CATALOG[0];
@@ -289,9 +315,9 @@ export default function LandingPage({ onNavigateToLogin }) {
       ? customWasteName.trim() || 'Custom Waste'
       : activeWaste.name;
 
-  const quickBookingWhatsAppMessage = `Hi SCRAPFLOW, I want to book a 24-hr scrap pickup.\n• Category: ${bookingCategory}\n• Approx Qty: ${bookingWeight || 'Not specified'}\n• Pickup Slot: ${bookingSlot}\n• Area/Address: ${bookingLocation.trim() || 'Will share location'}`;
+  const quickBookingWhatsAppMessage = `Hi SCRAPFLOW (Sunbrook Private Limited), we want to set up office scrap collection.\n• Category: ${bookingCategory}\n• Approx Qty: ${bookingWeight || 'Not specified'}\n• Schedule: ${bookingSlot}\n• Office / Area: ${bookingLocation.trim() || 'Will share office location'}`;
 
-  const calculatorWhatsAppMessage = `Hi SCRAPFLOW, I estimated my scrap value:\n• Material: ${displayWasteLabel}\n• Quantity: ${parsedQty} ${activeWaste.unit}\n• Rate: ₹${parsedRate}/${activeWaste.unit}\n• Estimated Total: ₹${estimatedValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}\nPlease schedule a pickup.`;
+  const calculatorWhatsAppMessage = `Hi SCRAPFLOW, I estimated office scrap value:\n• Material: ${displayWasteLabel}\n• Quantity: ${parsedQty} ${activeWaste.unit}\n• Rate: ₹${parsedRate}/${activeWaste.unit}\n• Estimated Total: ₹${estimatedValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}\nPlease help set up our office collection.`;
 
   return (
     <div className="min-h-screen bg-[#FFFDF7] text-neutral-900 flex flex-col font-sans overflow-x-clip">
@@ -348,17 +374,23 @@ export default function LandingPage({ onNavigateToLogin }) {
           <div className="flex items-center gap-3">
             <img
               src="/logo3.png"
-              alt="ReLoop"
+              alt="Scrapflow — Under Sunbrook Private Limited"
               className="h-10 w-10 rounded-full object-contain bg-[#FFCA20] p-1 shadow-2xs"
               onError={(e) => (e.currentTarget.style.display = 'none')}
             />
-            <span className="text-2xl font-black tracking-tight text-neutral-900">
-              SCRAP<span className="text-[#EAB308]">FLOW</span>
-            </span>
+            <div className="leading-tight">
+              <span className="block text-2xl font-black tracking-tight text-neutral-900">
+                SCRAP<span className="text-[#EAB308]">FLOW</span>
+              </span>
+              <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-neutral-500">
+                Under Sunbrook Private Limited
+              </span>
+            </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-neutral-700">
-            <a href="#services" className="hover:text-black transition">Services</a>
+          <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-neutral-700">
+            <a href="#services" className="hover:text-black transition">IT Services</a>
+            <a href="#why-scrapflow" className="hover:text-black transition">Why Us</a>
             <button
               type="button"
               onClick={() => setIsWorkflowOpen(true)}
@@ -396,28 +428,36 @@ export default function LandingPage({ onNavigateToLogin }) {
       </header>
 
       <main className="flex-1">
-        {/* Hero Section (Split Layout) */}
+        {/* Hero Section (IT Companies & Corporate Offices) */}
         <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF3C4] via-[#FFF9E6] to-[#FFFDF7]">
           <div className="max-w-7xl mx-auto px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Content + Motion Picture */}
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFCA20]/45 border border-amber-300 text-neutral-900 text-xs font-bold uppercase tracking-wider">
-                24-Hour Booking • WhatsApp Support • LiveSync
+                ⚡ For IT Companies &amp; Corporate Offices • Sunbrook Private Limited
               </div>
 
               <h1 className="text-4xl md:text-6xl font-black tracking-tight text-neutral-900 leading-[1.1]">
-                Fast, Verified Scrap Pickups at Your{' '}
+                Your Office Scrap,{' '}
                 <span className="relative inline-block">
-                  <span className="relative z-10">Fingertips.</span>
+                  <span className="relative z-10">Collected Twice a Week.</span>
                   <span className="absolute bottom-1 left-0 w-full h-3 bg-[#FFCA20] -z-0 rounded-sm"></span>
                 </span>
               </h1>
 
               <p className="text-lg text-neutral-700 max-w-xl leading-relaxed">
-                Track every pickup on a real-time timeline, verify submissions instantly, and manage unified data tables across all your devices with <strong>SCRAPFLOW</strong>.
+                Scrapflow brings a disciplined, scheduled scrap-collection service straight to your office — A4 papers, packaging, e-waste, and more. No calls, no coordination, no hassle. Just reliable pickup, every time.
               </p>
 
               <div className="flex flex-col sm:flex-row flex-wrap items-center gap-4 pt-2">
+                <a
+                  href={buildWhatsAppUrl('Hi SCRAPFLOW, we want to set up twice-a-week scrap collection for our IT/corporate office.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-base text-center transition shadow-md"
+                >
+                  WhatsApp: {WHATSAPP_DISPLAY}
+                </a>
                 <button
                   type="button"
                   onClick={onNavigateToLogin}
@@ -425,14 +465,6 @@ export default function LandingPage({ onNavigateToLogin }) {
                 >
                   Open Dashboard →
                 </button>
-                <a
-                  href={buildWhatsAppUrl('Hi SCRAPFLOW, I want to book a scrap pickup.')}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-base text-center transition shadow-md"
-                >
-                  WhatsApp: {WHATSAPP_DISPLAY}
-                </a>
                 <button
                   type="button"
                   onClick={() => setIsWorkflowOpen(true)}
@@ -448,9 +480,9 @@ export default function LandingPage({ onNavigateToLogin }) {
                   <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-amber-200 mb-2 px-1">
                     <span className="flex items-center gap-2">
                       <span className="h-2 w-2 rounded-full bg-[#FFCA20] animate-ping" />
-                      scrapflow
+                      scrapflow • reliable · scheduled · hassle-free
                     </span>
-                    <span className="text-[#FFCA20]">PICKUP → HUB → LOOP</span>
+                    <span className="text-[#FFCA20]">OFFICE → HUB → RECYCLE</span>
                   </div>
 
                   <svg
@@ -493,12 +525,12 @@ export default function LandingPage({ onNavigateToLogin }) {
 
                     <circle cx="48" cy="84" r="5" fill="#FFCA20" />
                     <text x="48" y="112" textAnchor="middle" fill="#FEF08A" fontSize="10" fontWeight="700">
-                      Request
+                      2× / Week
                     </text>
 
                     <circle cx="170" cy="84" r="5" fill="#FDE047" />
                     <text x="170" y="112" textAnchor="middle" fill="#FEF08A" fontSize="10" fontWeight="700">
-                      LiveSync
+                      Zero Follow-Up
                     </text>
 
                     <circle cx="295" cy="84" r="7" fill="#FFCA20" />
@@ -519,25 +551,25 @@ export default function LandingPage({ onNavigateToLogin }) {
               </div>
             </div>
 
-            {/* Right 24-Hour Quick-Booking Card */}
+            {/* Right Office Collection Setup Card */}
             <div className="lg:col-span-5">
               <div className="bg-[#FFFDF5] rounded-3xl shadow-xl border border-amber-200 p-7 sm:p-8 space-y-5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-xl font-black text-neutral-900">Book Scrap — 24 Hrs</h2>
+                    <h2 className="text-xl font-black text-neutral-900">Office Scrap Schedule</h2>
                     <p className="text-xs text-neutral-600 mt-0.5">
-                      Schedule anytime via WhatsApp or Dashboard
+                      Set up fixed twice-a-week IT &amp; corporate pickup
                     </p>
                   </div>
                   <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold whitespace-nowrap">
-                    ● 24/7 Open
+                    ● 2× / Week
                   </span>
                 </div>
 
                 <div className="space-y-3.5">
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
-                      Scrap Category
+                      Primary Scrap Category
                     </label>
                     <select
                       value={bookingCategory}
@@ -555,42 +587,42 @@ export default function LandingPage({ onNavigateToLogin }) {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
-                        Approx. Qty
+                        Approx. Volume
                       </label>
                       <input
                         type="text"
                         value={bookingWeight}
                         onChange={(e) => setBookingWeight(e.target.value)}
-                        placeholder="e.g. 15 kg"
+                        placeholder="e.g. 25 kg"
                         className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
                       />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
-                        Pickup Slot
+                        Schedule Plan
                       </label>
                       <select
                         value={bookingSlot}
                         onChange={(e) => setBookingSlot(e.target.value)}
                         className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
                       >
-                        <option value="Anytime (24/7 Slot)">Anytime (24/7)</option>
-                        <option value="Morning (8 AM – 12 PM)">Morning (8–12)</option>
-                        <option value="Afternoon (12 PM – 4 PM)">Afternoon (12–4)</option>
-                        <option value="Evening (4 PM – 8 PM)">Evening (4–8)</option>
+                        <option value="Twice-a-Week Fixed Schedule">Twice-a-Week Fixed</option>
+                        <option value="Morning Shift (8 AM – 12 PM)">Morning (8–12)</option>
+                        <option value="Afternoon Shift (12 PM – 4 PM)">Afternoon (12–4)</option>
+                        <option value="Evening Shift (4 PM – 8 PM)">Evening (4–8)</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
-                      Pickup Area / Address
+                      IT Park / Office Address
                     </label>
                     <input
                       type="text"
                       value={bookingLocation}
                       onChange={(e) => setBookingLocation(e.target.value)}
-                      placeholder="Enter your area or street"
+                      placeholder="Enter company, tower, or tech park area"
                       className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
                     />
                   </div>
@@ -603,7 +635,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                     rel="noopener noreferrer"
                     className="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm transition shadow-xs flex items-center justify-center gap-2"
                   >
-                    Book on WhatsApp ({WHATSAPP_DISPLAY}) →
+                    WhatsApp Us: {WHATSAPP_DISPLAY} →
                   </a>
                   <button
                     type="button"
@@ -622,7 +654,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                 </div>
 
                 <p className="text-center text-xs text-neutral-500">
-                  Powered by scrapflow • Instant 24-hour doorstep booking
+                  Scrapflow under Sunbrook Private Limited • Reliable · Scheduled · Hassle-Free
                 </p>
               </div>
             </div>
@@ -641,44 +673,79 @@ export default function LandingPage({ onNavigateToLogin }) {
           </div>
         </div>
 
-        {/* Services Grid */}
-        <section id="services" className="max-w-7xl mx-auto px-6 py-20">
-          <div className="mb-12">
+        {/* What We Collect for IT Companies & Corporate Offices */}
+        <section id="services" className="max-w-7xl mx-auto px-6 py-20 space-y-12">
+          <div>
+            <span className="inline-block px-3.5 py-1 rounded-full bg-[#FFCA20]/40 text-neutral-900 text-xs font-black uppercase tracking-wider mb-3">
+              Office Scrap Collection
+            </span>
             <h2 className="text-3xl md:text-4xl font-black text-neutral-900">
-              Our Services
+              What We Collect for IT &amp; Corporate Offices
             </h2>
             <div className="w-16 h-1.5 bg-[#FFCA20] mt-3 rounded-full"></div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="p-8 rounded-3xl bg-[#FFFDF2] hover:bg-[#FFF3C4] border border-amber-200/80 transition group">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFCA20] text-neutral-900 font-black text-xl flex items-center justify-center mb-6">
-                01
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {IT_COLLECTION_ITEMS.map((item) => (
+              <div
+                key={item.title}
+                className="p-7 rounded-3xl bg-[#FFFDF2] hover:bg-[#FFF3C4] border border-amber-200/80 border-l-4 border-l-[#00875a] transition"
+              >
+                <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-2xl mb-4">
+                  {item.icon}
+                </div>
+                <h3 className="text-lg font-black text-neutral-900 mb-2">{item.title}</h3>
+                <p className="text-sm text-neutral-600 leading-relaxed">{item.desc}</p>
               </div>
-              <h3 className="text-xl font-black text-neutral-900 mb-3">Pickup Timeline</h3>
-              <p className="text-sm text-neutral-600 leading-relaxed">
-                Monitor every collection step in real time with clear status updates, timestamps, and live tracking.
-              </p>
+            ))}
+          </div>
+
+          {/* Highlight Strip: Twice-a-Week Collection — Fixed Schedule */}
+          <div className="rounded-3xl bg-gradient-to-r from-[#0b2b4a] via-[#134a7c] to-[#1a6fb5] p-6 sm:p-8 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-lg">
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="h-14 w-14 rounded-2xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-2xl shrink-0">
+                🗓️
+              </div>
+              <div>
+                <h3 className="text-xl font-black text-white">
+                  Twice-a-Week Collection — Fixed Schedule
+                </h3>
+                <p className="text-sm text-blue-100/90 mt-1 max-w-2xl leading-relaxed">
+                  We show up on the same two days, every week. Your facilities team doesn&apos;t need to track us, call us, or follow up. We handle it — reliably.
+                </p>
+              </div>
+            </div>
+            <a
+              href={buildWhatsAppUrl('Hi SCRAPFLOW, we want to book our twice-a-week fixed office scrap collection schedule.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-xs sm:text-sm whitespace-nowrap transition shadow-md"
+            >
+              Schedule via WhatsApp →
+            </a>
+          </div>
+
+          {/* Why Companies Choose Scrapflow */}
+          <div id="why-scrapflow" className="pt-4">
+            <div className="mb-6">
+              <h3 className="text-2xl md:text-3xl font-black text-neutral-900">
+                Why Companies Choose Scrapflow
+              </h3>
+              <div className="w-14 h-1.5 bg-[#FFCA20] mt-2.5 rounded-full"></div>
             </div>
 
-            <div className="p-8 rounded-3xl bg-[#FFFDF2] hover:bg-[#FFF3C4] border border-amber-200/80 transition group">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFCA20] text-neutral-900 font-black text-xl flex items-center justify-center mb-6">
-                02
-              </div>
-              <h3 className="text-xl font-black text-neutral-900 mb-3">LiveSync &amp; Data Tables</h3>
-              <p className="text-sm text-neutral-600 leading-relaxed">
-                Keep your records, files, and field entries synchronized automatically across web and Android.
-              </p>
-            </div>
-
-            <div className="p-8 rounded-3xl bg-[#FFFDF2] hover:bg-[#FFF3C4] border border-amber-200/80 transition group">
-              <div className="w-12 h-12 rounded-2xl bg-[#FFCA20] text-neutral-900 font-black text-xl flex items-center justify-center mb-6">
-                03
-              </div>
-              <h3 className="text-xl font-black text-neutral-900 mb-3">Verification &amp; Controls</h3>
-              <p className="text-sm text-neutral-600 leading-relaxed">
-                Review entries in the Verification view and manage settings and data safely from your dashboard.
-              </p>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {IT_WHY_STATS.map((stat) => (
+                <div
+                  key={stat.lbl}
+                  className="rounded-2xl bg-[#FFFDF5] border border-amber-200/80 p-6 text-center shadow-2xs"
+                >
+                  <div className="text-3xl font-black text-[#00875a] mb-1.5">{stat.num}</div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-neutral-700 leading-snug">
+                    {stat.lbl}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -690,7 +757,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               <div className="relative rounded-2xl overflow-hidden bg-[#FFFDF2] border-2 border-amber-400/80 shadow-xl">
                 <img
                   src="/banner.png"
-                  alt="ScrapFlow pickup partner and waste collection truck"
+                  alt="Scrapflow pickup partner and waste collection truck"
                   className="w-full h-56 sm:h-64 md:h-72 object-cover sf-yellow-banner-img block"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#FFCA20]/25 via-transparent to-[#FDE047]/20 mix-blend-multiply" />
@@ -700,19 +767,27 @@ export default function LandingPage({ onNavigateToLogin }) {
             <div className="md:col-span-6 space-y-5">
               <div>
                 <span className="inline-block px-3 py-1 rounded-full bg-white/85 text-neutral-900 text-xs font-black uppercase tracking-wider mb-2">
-                  Recycle • Earn • Go Green
+                  Reliable • Scheduled • Hassle-Free
                 </span>
                 <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-neutral-950">
-                  Operate with SCRAPFLOW
+                  Ready for Hassle-Free Office Scrap Collection?
                 </h2>
                 <div className="w-20 h-1.5 bg-neutral-950 mt-3 rounded-full"></div>
               </div>
 
               <p className="text-base md:text-lg text-neutral-900/90 max-w-xl leading-relaxed font-medium">
-                Book doorstep scrap pickups, verify handoffs with OTP, earn cash on delivery, and track every load to the Scrapflow Hub.
+                Message us on WhatsApp to set up your office&apos;s twice-a-week collection schedule or manage pickups through the Scrapflow dashboard.
               </p>
 
               <div className="pt-1 flex flex-wrap items-center gap-3">
+                <a
+                  href={buildWhatsAppUrl('Hi SCRAPFLOW, we would like to set up our office scrap collection schedule.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-7 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm md:text-base transition shadow-md"
+                >
+                  WhatsApp: {WHATSAPP_DISPLAY}
+                </a>
                 <button
                   type="button"
                   onClick={onNavigateToLogin}
@@ -721,14 +796,6 @@ export default function LandingPage({ onNavigateToLogin }) {
                   <span>Go to Login</span>
                   <span aria-hidden="true">→</span>
                 </button>
-                <a
-                  href={buildWhatsAppUrl('Hi SCRAPFLOW, I need help booking a doorstep scrap pickup.')}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-7 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm md:text-base transition shadow-md"
-                >
-                  Chat on WhatsApp
-                </a>
                 <button
                   type="button"
                   onClick={() => setIsCalculatorOpen(true)}
@@ -751,7 +818,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               Frequently Asked Questions
             </h2>
             <p className="text-sm md:text-base text-neutral-600 mt-3 max-w-xl mx-auto">
-              Everything you need to know about booking, weighing, pricing, payments, and recycling with SCRAP FLOW.
+              Everything IT teams and facilities managers need to know about twice-a-week collection, weighing, pricing, and recycling with Scrapflow.
             </p>
           </div>
 
@@ -800,7 +867,7 @@ export default function LandingPage({ onNavigateToLogin }) {
           <div className="mt-10 rounded-3xl bg-[#183B6B] text-white p-6 sm:p-8 flex flex-col gap-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
               <div>
-                <h3 className="text-lg sm:text-xl font-black">Still have questions?</h3>
+                <h3 className="text-lg sm:text-xl font-black">Ready to set up office collection?</h3>
                 <p className="text-xs sm:text-sm text-amber-100 mt-1">
                   WhatsApp: <strong>{WHATSAPP_DISPLAY}</strong> • Email:{' '}
                   <a
@@ -813,13 +880,13 @@ export default function LandingPage({ onNavigateToLogin }) {
               </div>
               <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <a
-                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('SCRAP FLOW Support Inquiry')}`}
+                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('SCRAPFLOW IT / Corporate Office Pickup Inquiry')}`}
                   className="flex-1 sm:flex-initial px-5 py-3 rounded-full bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-950 font-black text-xs sm:text-sm text-center transition whitespace-nowrap"
                 >
                   Email Us
                 </a>
                 <a
-                  href={buildWhatsAppUrl('Hi SCRAPFLOW support, I have a question about scrap pickup.')}
+                  href={buildWhatsAppUrl('Hi SCRAPFLOW support, we want to schedule office scrap collection.')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 sm:flex-initial px-5 py-3 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-xs sm:text-sm text-center transition whitespace-nowrap"
@@ -843,9 +910,14 @@ export default function LandingPage({ onNavigateToLogin }) {
       <footer id="safety" className="border-t border-amber-200 bg-[#FFFDF2] py-8">
         <div className="max-w-7xl mx-auto px-6 flex flex-col gap-5">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-600">
-            <span className="font-black text-neutral-900">
-              SCRAP<span className="text-[#EAB308]">FLOW</span>
-            </span>
+            <div>
+              <span className="font-black text-neutral-900">
+                SCRAP<span className="text-[#EAB308]">FLOW</span>
+              </span>{' '}
+              <span className="text-xs font-semibold text-neutral-500">
+                · A service by Sunbrook Private Limited
+              </span>
+            </div>
 
             <div className="flex flex-wrap items-center justify-center gap-4">
               <a
@@ -865,7 +937,9 @@ export default function LandingPage({ onNavigateToLogin }) {
               </a>
             </div>
 
-            <span>© {new Date().getFullYear()} scrapflow. All rights reserved.</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+              RELIABLE · SCHEDULED · HASSLE-FREE
+            </span>
           </div>
 
           <div className="pt-4 border-t border-amber-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -879,14 +953,14 @@ export default function LandingPage({ onNavigateToLogin }) {
 
       {/* Floating WhatsApp Button */}
       <a
-        href={buildWhatsAppUrl('Hi SCRAPFLOW, I would like to book a scrap pickup.')}
+        href={buildWhatsAppUrl('Hi SCRAPFLOW, we want to book office scrap collection.')}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
         className="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-xs sm:text-sm shadow-xl flex items-center gap-2 transition"
       >
         <span className="h-2.5 w-2.5 rounded-full bg-white animate-pulse"></span>
-        WhatsApp • 9360380276
+        WhatsApp • 93603 80276
       </a>
 
       {/* Value Your Waste Calculator Modal */}
@@ -907,7 +981,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                   Value Your Waste
                 </h2>
                 <p className="text-xs sm:text-sm text-neutral-600 mt-1">
-                  Estimate pickup payout by material, quantity, and rate. Final settlement is verified at pickup.
+                  Estimate office pickup payout by material, quantity, and rate. Final settlement is verified at pickup.
                 </p>
               </div>
               <button
@@ -947,7 +1021,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                     type="text"
                     value={customWasteName}
                     onChange={(e) => setCustomWasteName(e.target.value)}
-                    placeholder="e.g. Mixed Metal or Carton"
+                    placeholder="e.g. Mixed Office Scrap"
                     className="w-full rounded-2xl border border-amber-300 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
                   />
                 </div>
@@ -1044,10 +1118,10 @@ export default function LandingPage({ onNavigateToLogin }) {
                   SCRAPFLOW Workflow
                 </span>
                 <h2 id="scrapflow-workflow-title" className="text-2xl font-black text-neutral-900 mt-2">
-                  How SCRAPFLOW Works
+                  How Scrapflow Works for Offices
                 </h2>
                 <p className="text-sm text-neutral-600 mt-1">
-                  From doorstep booking to verified pickup and Scrapflow Hub settlement.
+                  Fixed twice-a-week office pickups, verified handoffs, and Scrapflow Hub recycling.
                 </p>
               </div>
               <button
@@ -1065,11 +1139,11 @@ export default function LandingPage({ onNavigateToLogin }) {
                 <MascotBookingCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FFCA20] text-neutral-950 text-[11px] font-black">
-                    STEP 01 • BOOK PICKUP
+                    STEP 01 • FIXED SCHEDULE
                   </span>
-                  <h3 className="text-lg font-black text-neutral-900">Schedule Your Scrap Request</h3>
+                  <h3 className="text-lg font-black text-neutral-900">Set Your Twice-a-Week Days</h3>
                   <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    Select scrap items, enter weight or unit details, and submit your pickup request in seconds.
+                    Lock in two fixed pickup days every week for A4 papers, cartons, e-waste, and general office scrap.
                   </p>
                 </div>
               </div>
@@ -1078,11 +1152,11 @@ export default function LandingPage({ onNavigateToLogin }) {
                 <MascotPickupCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#183B6B] text-white text-[11px] font-black">
-                    STEP 02 • DOORSTEP COLLECTION
+                    STEP 02 • ZERO FOLLOW-UPS
                   </span>
-                  <h3 className="text-lg font-black text-neutral-900">Partner Dispatches &amp; Verifies</h3>
+                  <h3 className="text-lg font-black text-neutral-900">On-Time Office Collection</h3>
                   <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    Track live pickup status, confirm weights and OTP handoff, and settle payout smoothly.
+                    Our team arrives on schedule without your facilities team needing to chase calls or coordinate every time.
                   </p>
                 </div>
               </div>
@@ -1093,9 +1167,9 @@ export default function LandingPage({ onNavigateToLogin }) {
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black">
                     STEP 03 • SCRAPFLOW HUB
                   </span>
-                  <h3 className="text-lg font-black text-neutral-900">Logged &amp; Recycled at Hub</h3>
+                  <h3 className="text-lg font-black text-neutral-900">Sorted &amp; Recycled Responsibly</h3>
                   <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    Completed loads sync across web and Android with audit logs and compliance tracking.
+                    Collected materials are weighed, logged, and routed to recycling channels under Sunbrook Private Limited.
                   </p>
                 </div>
               </div>
@@ -1142,7 +1216,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                   Safety, OTP Confirmation &amp; Trustable Staff
                 </h2>
                 <p className="text-sm text-neutral-600 mt-1">
-                  Every pickup is protected with OTP verification, instant cash-on-delivery settlement, and verified staff.
+                  Every office pickup is protected with OTP verification, clear settlement, and verified staff.
                 </p>
               </div>
               <button
@@ -1175,13 +1249,13 @@ export default function LandingPage({ onNavigateToLogin }) {
                 <MascotCashCartoon />
                 <div className="space-y-1 text-center sm:text-left">
                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-black">
-                    02 • CASH ON DELIVERY
+                    02 • TRANSPARENT PAYOUTS
                   </span>
                   <h3 className="text-lg font-black text-neutral-900">
-                    Cash on Delivery &amp; Transparent Payouts
+                    Clear Rates &amp; Verified Settlement
                   </h3>
                   <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    Get clear rate calculation by kilo or unit with cash-on-delivery settlement right upon pickup verification—no hidden deductions or confusion.
+                    Get clear rate calculation by weight or unit upon pickup verification—no hidden deductions or confusion.
                   </p>
                 </div>
               </div>
@@ -1196,7 +1270,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                     Verified &amp; Trustable Field Staff
                   </h3>
                   <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
-                    All delivery partners and hub operators are onboarded under verified profiles with LiveSync status tracking and complete activity logs.
+                    All collection personnel are onboarded under verified profiles with LiveSync status tracking and complete activity logs.
                   </p>
                 </div>
               </div>
