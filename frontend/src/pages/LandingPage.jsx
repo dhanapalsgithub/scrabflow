@@ -1,7 +1,31 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 const WHATSAPP_NUMBER = '919360380276';
 const WHATSAPP_DISPLAY = '+91 93603 80276';
+const CONTACT_EMAIL = 'scrapflow2026@gmail.com';
+
+const SOCIAL_LINKS = [
+  // {
+  //   name: 'LinkedIn',
+  //   url: 'https://www.linkedin.com/in/dhanapal-d-4b6984457/',
+  //   badge: 'in',
+  // },
+  {
+    name: 'Instagram',
+    url: 'https://www.instagram.com/scrapflow2026/',
+    badge: 'IG',
+  },
+  {
+    name: 'YouTube',
+    url: 'https://www.youtube.com/@Scrapflow-f9k',
+    badge: '▶',
+  },
+  {
+    name: 'Facebook',
+    url: 'https://www.facebook.com/profile.php?id=61597844131431',
+    badge: 'f',
+  },
+];
 
 const LINEAR_STREAM_ITEMS = [
   'Pickup Scheduled',
@@ -69,12 +93,54 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How can I contact SCRAP FLOW?',
-    a: 'You can contact our customer support through the phone number, WhatsApp (9360380276) or email listed on our website.',
+    a: `You can contact our customer support by phone, WhatsApp (${WHATSAPP_DISPLAY}), or email at ${CONTACT_EMAIL}.`,
   },
 ];
 
 function buildWhatsAppUrl(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+function YellowSocialIconsSequence({ variant = 'footer' }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % SOCIAL_LINKS.length);
+    }, 900);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      {SOCIAL_LINKS.map((social, idx) => {
+        const isCurrent = activeIndex === idx;
+        return (
+          <a
+            key={social.name}
+            href={social.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ animationDelay: `${idx * 220}ms` }}
+            className={`sf-social-one-by-one inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-extrabold text-xs transition-all duration-300 ${
+              variant === 'dark'
+                ? isCurrent
+                  ? 'bg-[#FFCA20] text-neutral-950 scale-105 shadow-md shadow-amber-400/30 ring-2 ring-amber-200'
+                  : 'bg-[#FFCA20]/90 hover:bg-[#FFCA20] text-neutral-950'
+                : isCurrent
+                  ? 'bg-[#FFCA20] text-neutral-950 scale-105 shadow-md shadow-amber-300/50 ring-2 ring-amber-400'
+                  : 'bg-[#FFF3C4] hover:bg-[#FFCA20] border border-amber-400 text-neutral-900'
+            }`}
+          >
+            <span className="h-5 w-5 rounded-full bg-neutral-950 text-[#FFCA20] flex items-center justify-center text-[10px] font-black leading-none">
+              {social.badge}
+            </span>
+            <span>{social.name}</span>
+          </a>
+        );
+      })}
+    </div>
+  );
 }
 
 function MascotBookingCartoon() {
@@ -244,6 +310,14 @@ export default function LandingPage({ onNavigateToLogin }) {
         @keyframes sfLoopRotate {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
+        }
+        @keyframes sfSocialPopOneByOne {
+          0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+          18% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+          28%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .sf-social-one-by-one {
+          animation: sfSocialPopOneByOne 3.6s ease-in-out infinite;
         }
         .sf-linear-marquee {
           display: flex;
@@ -498,7 +572,7 @@ export default function LandingPage({ onNavigateToLogin }) {
                       <select
                         value={bookingSlot}
                         onChange={(e) => setBookingSlot(e.target.value)}
-                        className="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                        className="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
                       >
                         <option value="Anytime (24/7 Slot)">Anytime (24/7)</option>
                         <option value="Morning (8 AM – 12 PM)">Morning (8–12)</option>
@@ -723,40 +797,83 @@ export default function LandingPage({ onNavigateToLogin }) {
             })}
           </div>
 
-          <div className="mt-10 rounded-3xl bg-[#183B6B] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5">
-            <div>
-              <h3 className="text-lg sm:text-xl font-black">Still have questions?</h3>
-              <p className="text-xs sm:text-sm text-amber-100 mt-1">
-                Reach SCRAP FLOW support anytime on WhatsApp at <strong>{WHATSAPP_DISPLAY}</strong>.
-              </p>
+          <div className="mt-10 rounded-3xl bg-[#183B6B] text-white p-6 sm:p-8 flex flex-col gap-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+              <div>
+                <h3 className="text-lg sm:text-xl font-black">Still have questions?</h3>
+                <p className="text-xs sm:text-sm text-amber-100 mt-1">
+                  WhatsApp: <strong>{WHATSAPP_DISPLAY}</strong> • Email:{' '}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="underline font-bold text-[#FFCA20] hover:text-amber-200"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                <a
+                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('SCRAP FLOW Support Inquiry')}`}
+                  className="flex-1 sm:flex-initial px-5 py-3 rounded-full bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-950 font-black text-xs sm:text-sm text-center transition whitespace-nowrap"
+                >
+                  Email Us
+                </a>
+                <a
+                  href={buildWhatsAppUrl('Hi SCRAPFLOW support, I have a question about scrap pickup.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 sm:flex-initial px-5 py-3 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-xs sm:text-sm text-center transition whitespace-nowrap"
+                >
+                  WhatsApp Support →
+                </a>
+              </div>
             </div>
-            <a
-              href={buildWhatsAppUrl('Hi SCRAPFLOW support, I have a question about scrap pickup.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm text-center transition whitespace-nowrap"
-            >
-              WhatsApp Support →
-            </a>
+
+            <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#FFCA20]">
+                Follow SCRAPFLOW
+              </span>
+              <YellowSocialIconsSequence variant="dark" />
+            </div>
           </div>
         </section>
       </main>
 
       {/* Footer */}
       <footer id="safety" className="border-t border-amber-200 bg-[#FFFDF2] py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-600">
-          <span className="font-black text-neutral-900">
-            SCRAP<span className="text-[#EAB308]">FLOW</span>
-          </span>
-          <a
-            href={buildWhatsAppUrl('Hi SCRAPFLOW, I want to contact customer support.')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-bold text-emerald-700 hover:text-emerald-800 transition"
-          >
-            WhatsApp: {WHATSAPP_DISPLAY}
-          </a>
-          <span>© {new Date().getFullYear()} scrapflow. All rights reserved.</span>
+        <div className="max-w-7xl mx-auto px-6 flex flex-col gap-5">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-neutral-600">
+            <span className="font-black text-neutral-900">
+              SCRAP<span className="text-[#EAB308]">FLOW</span>
+            </span>
+
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <a
+                href={buildWhatsAppUrl('Hi SCRAPFLOW, I want to contact customer support.')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-emerald-700 hover:text-emerald-800 transition"
+              >
+                WhatsApp: {WHATSAPP_DISPLAY}
+              </a>
+              <span className="text-neutral-300">|</span>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="font-bold text-neutral-800 hover:text-[#D97706] transition"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </div>
+
+            <span>© {new Date().getFullYear()} scrapflow. All rights reserved.</span>
+          </div>
+
+          <div className="pt-4 border-t border-amber-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span className="font-bold text-[#D97706] uppercase tracking-wider">
+              Social Channels
+            </span>
+            <YellowSocialIconsSequence variant="light" />
+          </div>
         </div>
       </footer>
 
