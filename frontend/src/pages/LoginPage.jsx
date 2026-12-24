@@ -35,10 +35,11 @@ const HIGHLIGHTS = [
   { icon: Building2, text: "Zone-level routing, compliance & ESG reporting" },
 ];
 
-export default function LoginPage() {
+export default function LoginPage({ defaultRole = "public", lockRole = false }) {
+  const initialRole = ROLE_LABELS[defaultRole] ? defaultRole : "public";
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ role: "public", email: "", password: "" });
+  const [form, setForm] = useState({ role: initialRole, email: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [detectingRole, setDetectingRole] = useState(false);
@@ -46,9 +47,27 @@ export default function LoginPage() {
   const [welcomeScreen, setWelcomeScreen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const normalizedEmail = form.email.trim().toLowerCase();
+  const isAdminDirect =
+    lockRole ||
+    initialRole === "admin" ||
+    form.role === "admin" ||
+    normalizedEmail.startsWith("admin@");
+
+  useEffect(() => {
+    setForm((prev) => ({ ...prev, role: initialRole }));
+    setRoleAutoDetected(false);
+  }, [initialRole]);
+
   const goHome = () => navigate("/");
 
   useEffect(() => {
+    if (lockRole) {
+      setDetectingRole(false);
+      setRoleAutoDetected(false);
+      return;
+    }
+
     const email = form.email.trim().toLowerCase();
     const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -83,7 +102,7 @@ export default function LoginPage() {
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [form.email]);
+  }, [form.email, lockRole]);
 
   if (user && !welcomeScreen) return <Navigate to="/dashboard/overview" replace />;
 
@@ -94,7 +113,8 @@ export default function LoginPage() {
     setError("");
     setBusy(true);
     try {
-      await login(form.email.trim(), form.password, form.role);
+      const effectiveRole = isAdminDirect ? "admin" : form.role;
+      await login(form.email.trim(), form.password, effectiveRole);
       setWelcomeScreen(true);
       setTimeout(() => {
         navigate("/dashboard/overview");
@@ -104,10 +124,6 @@ export default function LoginPage() {
     } finally {
       setBusy(false);
     }
-  };
-
-  const handleGoogleSignIn = () => {
-    window.location.href = `/api/auth/google?role=${form.role}`;
   };
 
   if (welcomeScreen) {
@@ -223,42 +239,10 @@ export default function LoginPage() {
           />
         </svg>
 
-        {/* Top Header + Home Button */}
-        {/* <div className="sf-fade-up relative z-10 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={goHome}
-            data-testid="aside-logo-home-btn"
-            className="flex items-center gap-3.5 text-left transition hover:opacity-90 cursor-pointer"
-          >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FFCA20] p-1.5 shadow-md transition-transform duration-300 hover:rotate-6">
-              <img src="/logo11.png" alt="SCRAPFLOW Logo" className="h-full w-full object-contain" />
-            </div>
-            <div>
-              <span className="text-2xl font-black tracking-tight text-white">
-                SCRAP<span className="text-[#FFCA20]">FLOW</span>
-              </span>
-              <p className="text-xs font-semibold text-blue-200">
-                Powered by ReLoop • Circular Waste Operations
-              </p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={goHome}
-            data-testid="aside-home-btn"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-[#FFCA20] hover:text-neutral-900 cursor-pointer"
-          >
-            <Home className="h-3.5 w-3.5" />
-            Home
-          </button>
-        </div> */}
-
         {/* Center Headline + Animated Motion Picture Scene */}
         <div className="sf-fade-up relative z-10 my-6 max-w-lg" style={{ animationDelay: "120ms" }}>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFCA20]">
-            Circular waste operations
+            {isAdminDirect ? "Admin Operations Portal" : "Circular waste operations"}
           </p>
           <h1 className="mt-3 text-3xl font-black leading-tight tracking-tight text-white xl:text-4xl">
             Every kilo of scrap, tracked from doorstep to hub.
@@ -460,7 +444,7 @@ export default function LoginPage() {
               <img src="/logo11.png" alt="SCRAPFLOW Logo" className="h-full w-full object-contain" />
             </button>
             <h2 className="mt-4 text-2xl font-black tracking-tight text-neutral-900">
-              Sign in to{" "}
+              {isAdminDirect ? "Admin Sign in to " : "Sign in to "}
               <button
                 type="button"
                 onClick={goHome}
@@ -470,7 +454,9 @@ export default function LoginPage() {
               </button>
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
-              Enter your email and your role will be selected automatically.
+              {isAdminDirect
+                ? "Direct administrator access to your ScrapFlow workspace."
+                : "Enter your email and your role will be selected automatically."}
             </p>
           </div>
 
@@ -492,37 +478,41 @@ export default function LoginPage() {
             required
             value={form.email}
             onChange={set("email")}
-            placeholder="you@company.com"
+            placeholder={isAdminDirect ? "admin@company.com" : "you@company.com"}
             className={`${inputCls} mt-2`}
           />
 
-          <div className="mt-4 flex items-center justify-between">
-            <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500">
-              Role
-            </label>
-            {detectingRole && (
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-neutral-400">
-                <Loader2 className="h-3 w-3 animate-spin" /> Detecting...
-              </span>
-            )}
-            {!detectingRole && roleAutoDetected && (
-              <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600">
-                <CheckCircle2 className="h-3 w-3" /> Auto-selected
-              </span>
-            )}
-          </div>
-          <div className="mt-2">
-            <UiSelect
-              testId="login-role-select"
-              value={form.role}
-              onChange={(v) => {
-                setForm({ ...form, role: v });
-                setRoleAutoDetected(false);
-              }}
-              className="h-11"
-              options={Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }))}
-            />
-          </div>
+          {!isAdminDirect && (
+            <>
+              <div className="mt-4 flex items-center justify-between">
+                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-500">
+                  Role
+                </label>
+                {detectingRole && (
+                  <span className="flex items-center gap-1 text-[11px] font-semibold text-neutral-400">
+                    <Loader2 className="h-3 w-3 animate-spin" /> Detecting...
+                  </span>
+                )}
+                {!detectingRole && roleAutoDetected && (
+                  <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+                    <CheckCircle2 className="h-3 w-3" /> Auto-selected
+                  </span>
+                )}
+              </div>
+              <div className="mt-2">
+                <UiSelect
+                  testId="login-role-select"
+                  value={form.role}
+                  onChange={(v) => {
+                    setForm({ ...form, role: v });
+                    setRoleAutoDetected(false);
+                  }}
+                  className="h-11"
+                  options={Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }))}
+                />
+              </div>
+            </>
+          )}
 
           <label className="mt-4 block text-xs font-bold uppercase tracking-wider text-neutral-500">
             Password
@@ -557,52 +547,33 @@ export default function LoginPage() {
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <>
-                Sign in <ArrowRight className="h-4 w-4" />
+                {isAdminDirect ? "Admin Sign in" : "Sign in"} <ArrowRight className="h-4 w-4" />
               </>
             )}
           </button>
 
-          <div className="relative my-6 flex items-center justify-center">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-neutral-200" />
-            </div>
-            <span className="relative bg-white px-3 text-xs font-semibold uppercase tracking-wider text-neutral-400">
-              Or continue with
-            </span>
-          </div>
+          {!isAdminDirect && (
+            <>
+              <div className="relative my-6 flex items-center justify-center">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-neutral-200" />
+                </div>
+                <span className="relative bg-white px-3 text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                  Or continue with
+                </span>
+              </div>
 
-          {/* <button
-            type="button"
-            onClick={handleGoogleSignIn}
-            className="flex h-11 w-full items-center justify-center gap-3 rounded-full border-2 border-neutral-900 bg-white text-sm font-bold text-neutral-900 transition hover:bg-neutral-900 hover:text-white cursor-pointer"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.15C3.15 21.32 7.22 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.6H1.18C.43 8.12 0 9.81 0 12s.43 3.88 1.18 5.4l4.09-3.16z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.15 2.68 1.18 6.6l4.09 3.15c.95-2.85 3.6-4.96 6.73-4.96z"
-              />
-            </svg>
-            Sign in with Google
-          </button> */}
-
-          <p className="mt-6 text-center text-sm text-neutral-500">
-            Don&apos;t have an account?{" "}
-            <Link to="/register" className="font-bold text-neutral-900 underline decoration-[#FFCA20] decoration-2 underline-offset-4 hover:text-[#EAB308]">
-              Sign up
-            </Link>
-          </p>
+              <p className="mt-6 text-center text-sm text-neutral-500">
+                Don&apos;t have an account?{" "}
+                <Link
+                  to="/register"
+                  className="font-bold text-neutral-900 underline decoration-[#FFCA20] decoration-2 underline-offset-4 hover:text-[#EAB308]"
+                >
+                  Sign up
+                </Link>
+              </p>
+            </>
+          )}
         </form>
 
         <div className="mt-6 flex flex-wrap justify-center gap-4 text-xs font-medium text-neutral-500 lg:hidden">

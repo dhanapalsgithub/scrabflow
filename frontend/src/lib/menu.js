@@ -26,7 +26,7 @@ export const ROLE_MENUS = {
 };
 
 export const ROLE_LABELS = {
-  admin: "Admin",
+  // admin: "Admin",
   public: "Public User",
   corporate: "Corporate Client",
   partner: "Business Partner",

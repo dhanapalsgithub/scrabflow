@@ -32,6 +32,7 @@ function App() {
           <Routes>
             <Route path="/" element={<LandingRoute />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/admin" element={<LoginPage defaultRole="admin" lockRole />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/dashboard" element={<Navigate to="/dashboard/overview" replace />} />
             <Route path="/dashboard/:section" element={<DashboardPage />} />
