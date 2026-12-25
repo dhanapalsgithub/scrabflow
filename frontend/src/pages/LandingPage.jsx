@@ -138,13 +138,11 @@ function ChatBubbleIcon({ className = 'w-4 h-4' }) {
 function ScrapflowHexLogo({ className = 'h-20 w-20' }) {
   return (
     <svg viewBox="0 0 100 112" className={className} aria-label="Scrapflow hexagon truck logo">
-      {/* Top green rupee coin */}
       <circle cx="50" cy="11" r="8.5" fill="#15803D" />
       <circle cx="50" cy="11" r="6.5" fill="none" stroke="#DCFCE7" strokeWidth="1" />
       <text x="50" y="14.5" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="900">
         ₹
       </text>
-      {/* Yellow hexagon */}
       <polygon
         points="50,24 88,45 88,87 50,108 12,87 12,45"
         fill="#FFFDF5"
@@ -152,7 +150,6 @@ function ScrapflowHexLogo({ className = 'h-20 w-20' }) {
         strokeWidth="5"
         strokeLinejoin="round"
       />
-      {/* Mini truck inside hexagon */}
       <rect x="27" y="55" width="29" height="17" rx="2" fill="none" stroke="#F5B800" strokeWidth="2.8" />
       <polygon points="31,70 40,60 47,66 53,61 54,70" fill="#F5B800" />
       <path d="M56 54 H67 L73 63 V72 H56 Z" fill="#F5B800" />
@@ -175,7 +172,6 @@ function HeroScrapDoodles() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {/* Left: Paper stack */}
       <g transform="translate(52,18) rotate(-14)">
         <rect x="0" y="0" width="24" height="32" rx="2" />
         <rect x="5" y="4" width="24" height="32" rx="2" fill="#FFFDF7" />
@@ -183,7 +179,6 @@ function HeroScrapDoodles() {
         <line x1="10" y1="18" x2="23" y2="18" />
         <line x1="10" y1="24" x2="19" y2="24" />
       </g>
-      {/* Left: CPU chip */}
       <g transform="translate(12,72) rotate(-16)">
         <rect x="8" y="8" width="38" height="38" rx="6" />
         <rect x="18" y="18" width="18" height="18" rx="2" />
@@ -200,28 +195,24 @@ function HeroScrapDoodles() {
         <line x1="46" y1="27" x2="52" y2="27" />
         <line x1="46" y1="38" x2="52" y2="38" />
       </g>
-      {/* Left: Cracked monitor */}
       <g transform="translate(96,58) rotate(-8)">
         <rect x="0" y="0" width="56" height="40" rx="5" />
         <polyline points="29,0 24,18 33,22 26,40" />
         <line x1="28" y1="40" x2="28" y2="52" />
         <line x1="16" y1="52" x2="40" y2="52" />
       </g>
-      {/* Left: Bottle */}
       <g transform="translate(182,16) rotate(-14)">
         <rect x="8" y="0" width="10" height="8" rx="2" />
         <path d="M8 8 L2 18 V44 A4 4 0 0 0 6 48 H20 A4 4 0 0 0 24 44 V18 L18 8 Z" />
         <line x1="2" y1="26" x2="24" y2="26" />
         <line x1="2" y1="34" x2="24" y2="34" />
       </g>
-      {/* Left: CPU Tower */}
       <g transform="translate(36,184) rotate(8)">
         <rect x="0" y="0" width="38" height="66" rx="4" />
         <line x1="8" y1="12" x2="30" y2="12" />
         <line x1="8" y1="20" x2="30" y2="20" />
         <circle cx="19" cy="48" r="5" />
       </g>
-      {/* Left: Keyboard */}
       <g transform="translate(88,266) rotate(-8)">
         <rect x="0" y="0" width="68" height="28" rx="4" />
         <line x1="10" y1="9" x2="15" y2="9" />
@@ -232,27 +223,23 @@ function HeroScrapDoodles() {
         <line x1="22" y1="18" x2="42" y2="18" />
         <line x1="48" y1="18" x2="56" y2="18" />
       </g>
-      {/* Right: Open carton box */}
       <g transform="translate(420,14) rotate(-8)">
         <polygon points="8,14 28,6 48,14 28,22" />
         <path d="M8 14 V38 L28 46 L48 38 V14" />
         <line x1="28" y1="22" x2="28" y2="46" />
         <path d="M8 14 L0 8 L18 0 L28 6" />
       </g>
-      {/* Right: Cracked laptop */}
       <g transform="translate(492,48) rotate(8)">
         <rect x="6" y="0" width="52" height="36" rx="4" />
         <polyline points="34,0 28,16 38,20 31,36" />
         <path d="M0 36 H64 L58 46 H6 Z" />
       </g>
-      {/* Right: CPU tower */}
       <g transform="translate(476,158) rotate(-8)">
         <rect x="0" y="0" width="38" height="62" rx="4" />
         <line x1="8" y1="12" x2="30" y2="12" />
         <line x1="8" y1="20" x2="30" y2="20" />
         <circle cx="19" cy="46" r="5" />
       </g>
-      {/* Right: Keyboard */}
       <g transform="translate(546,192) rotate(12)">
         <rect x="0" y="0" width="66" height="28" rx="4" />
         <line x1="10" y1="9" x2="15" y2="9" />
@@ -263,7 +250,6 @@ function HeroScrapDoodles() {
         <line x1="22" y1="18" x2="42" y2="18" />
         <line x1="48" y1="18" x2="56" y2="18" />
       </g>
-      {/* Right: Mouse */}
       <g transform="translate(514,262) rotate(14)">
         <rect x="0" y="14" width="28" height="42" rx="14" />
         <line x1="14" y1="14" x2="14" y2="28" />
@@ -273,107 +259,78 @@ function HeroScrapDoodles() {
   );
 }
 
-function OfficePickupScene() {
+function OfficePickupAnimationCard() {
   return (
-    <div className="relative w-full h-full min-h-[260px] rounded-3xl overflow-hidden bg-gradient-to-b from-[#DCEBFF] via-[#EEF5FF] to-[#E5ECF4] border border-amber-200/80 shadow-lg">
-      <svg viewBox="0 0 560 360" className="w-full h-full block object-cover" aria-label="Scrapflow yellow pickup van collecting office scrap at a corporate building">
-        {/* Sky & soft clouds */}
-        <ellipse cx="95" cy="52" rx="48" ry="16" fill="#FFFFFF" opacity="0.7" />
-        <ellipse cx="445" cy="40" rx="58" ry="18" fill="#FFFFFF" opacity="0.6" />
+    <div className="rounded-3xl bg-[#183B6B] text-white p-4 shadow-lg border border-amber-300/40 w-full">
+      <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-amber-200 mb-2 px-1">
+        <span className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[#FFCA20] animate-ping" />
+          scrapflow • reliable · scheduled · hassle-free
+        </span>
+        <span className="text-[#FFCA20]">OFFICE → HUB → RECYCLE</span>
+      </div>
 
-        {/* Distant city buildings */}
-        <rect x="30" y="120" width="60" height="120" rx="3" fill="#CBD5E1" opacity="0.7" />
-        <rect x="110" y="95" width="75" height="145" rx="3" fill="#B8C8DC" opacity="0.65" />
+      <svg
+        viewBox="0 0 380 150"
+        className="w-full h-32 md:h-36 rounded-2xl bg-[#0F2747] p-2 overflow-hidden"
+        aria-label="Animated pickup van moving toward Scrapflow Hub"
+      >
+        <line
+          x1="28"
+          y1="84"
+          x2="352"
+          y2="84"
+          stroke="rgba(255, 202, 32, 0.25)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <line
+          x1="28"
+          y1="84"
+          x2="352"
+          y2="84"
+          stroke="#FFCA20"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="10 14"
+          className="sf-linear-dash"
+        />
 
-        {/* Corporate Office Building */}
-        <g>
-          <rect x="200" y="54" width="320" height="190" rx="4" fill="#F8FAFC" stroke="#94A3B8" strokeWidth="2" />
-          <polygon points="190,54 360,34 530,54" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2" />
-          {/* Glass windows */}
-          {[0, 1, 2, 3, 4].map((col) =>
-            [0, 1, 2].map((row) => (
-              <rect
-                key={`${col}-${row}`}
-                x={222 + col * 58}
-                y={74 + row * 48}
-                width="42"
-                height="32"
-                rx="2"
-                fill={row === 0 ? '#93C5FD' : '#BFDBFE'}
-                stroke="#64748B"
-                strokeWidth="1.2"
-              />
-            ))
-          )}
-          {/* Office entrance */}
-          <rect x="332" y="206" width="58" height="38" fill="#64748B" />
-          <line x1="361" y1="206" x2="361" y2="244" stroke="#E2E8F0" strokeWidth="2" />
+        <g className="sf-loop-rotate">
+          <circle
+            cx="295"
+            cy="72"
+            r="28"
+            fill="none"
+            stroke="rgba(255, 202, 32, 0.45)"
+            strokeWidth="2.5"
+            strokeDasharray="12 8"
+          />
         </g>
 
-        {/* Ground & road */}
-        <rect x="0" y="242" width="560" height="118" fill="#CBD5E1" />
-        <rect x="0" y="256" width="560" height="104" fill="#64748B" opacity="0.35" />
-        <rect x="0" y="242" width="560" height="14" fill="#86EFAC" opacity="0.65" />
+        <circle cx="48" cy="84" r="5" fill="#FFCA20" />
+        <text x="48" y="112" textAnchor="middle" fill="#FEF08A" fontSize="10" fontWeight="700">
+          2× / Week
+        </text>
 
-        {/* Scrapflow Yellow Van */}
-        <g transform="translate(88,162)">
-          {/* Cargo Box */}
-          <rect x="0" y="0" width="150" height="96" rx="8" fill="#F1F5F9" stroke="#334155" strokeWidth="2.5" />
-          {/* Recycling icon on van side */}
-          <circle cx="72" cy="48" r="24" fill="#FEF9C3" stroke="#FFCA20" strokeWidth="2.5" />
-          <text x="72" y="56" textAnchor="middle" fill="#CA8A04" fontSize="24" fontWeight="900">
-            ♻
-          </text>
-          {/* Yellow Cab */}
-          <path d="M148 16 H198 L228 54 V96 H148 Z" fill="#FFCA20" stroke="#334155" strokeWidth="2.5" strokeLinejoin="round" />
-          {/* Windshield */}
-          <polygon points="164,26 196,26 216,52 164,52" fill="#93C5FD" stroke="#334155" strokeWidth="2" />
-          {/* Bumper & Headlight */}
-          <rect x="218" y="72" width="14" height="16" rx="3" fill="#334155" />
-          <rect x="216" y="60" width="10" height="8" rx="2" fill="#FEF08A" />
-          {/* Wheels */}
-          <circle cx="46" cy="96" r="20" fill="#1E293B" stroke="#0F172A" strokeWidth="3" />
-          <circle cx="46" cy="96" r="9" fill="#CBD5E1" />
-          <circle cx="192" cy="96" r="20" fill="#1E293B" stroke="#0F172A" strokeWidth="3" />
-          <circle cx="192" cy="96" r="9" fill="#CBD5E1" />
-        </g>
+        <circle cx="170" cy="84" r="5" fill="#FDE047" />
+        <text x="170" y="112" textAnchor="middle" fill="#FEF08A" fontSize="10" fontWeight="700">
+          Zero Follow-Up
+        </text>
 
-        {/* Green & Blue Recycling Bins */}
-        <g transform="translate(86,232)">
-          <rect x="0" y="0" width="44" height="58" rx="4" fill="#16A34A" stroke="#14532D" strokeWidth="2" />
-          <rect x="-3" y="-6" width="50" height="8" rx="3" fill="#15803D" />
-          <text x="22" y="34" textAnchor="middle" fill="#DCFCE7" fontSize="18" fontWeight="900">
-            ♻
-          </text>
-        </g>
-        <g transform="translate(136,244)">
-          <rect x="0" y="0" width="38" height="46" rx="4" fill="#2563EB" stroke="#1E3A8A" strokeWidth="2" />
-          <rect x="-2" y="-5" width="42" height="7" rx="2" fill="#1D4ED8" />
-        </g>
+        <circle cx="295" cy="84" r="7" fill="#FFCA20" />
+        <text x="295" y="128" textAnchor="middle" fill="#FFCA20" fontSize="10" fontWeight="800">
+          Scrapflow Hub
+        </text>
 
-        {/* Staff 1 holding scrap box */}
-        <g transform="translate(46,198)">
-          <circle cx="18" cy="14" r="10" fill="#FDE68A" stroke="#334155" strokeWidth="2" />
-          <path d="M8 12 C10 2, 26 2, 28 12 Z" fill="#FFCA20" stroke="#334155" strokeWidth="1.5" />
-          <rect x="8" y="25" width="20" height="34" rx="6" fill="#2563EB" stroke="#1E293B" strokeWidth="1.8" />
-          <rect x="14" y="32" width="26" height="20" rx="2" fill="#FDE68A" stroke="#92400E" strokeWidth="1.8" />
-          <line x1="12" y1="59" x2="12" y2="88" stroke="#1E293B" strokeWidth="7" strokeLinecap="round" />
-          <line x1="24" y1="59" x2="24" y2="88" stroke="#1E293B" strokeWidth="7" strokeLinecap="round" />
+        <g className="sf-van-travel">
+          <rect x="-24" y="54" width="34" height="20" rx="5" fill="#FFCA20" />
+          <path d="M10 60 L20 60 L25 67 L25 74 L10 74 Z" fill="#FDE047" />
+          <path d="M13 63 L18.5 63 L21.5 67 L13 67 Z" fill="#0F2747" />
+          <rect x="-19" y="61" width="22" height="3" rx="1.5" fill="#183B6B" />
+          <circle cx="-13" cy="76" r="5" fill="#0F2747" stroke="#FFFFFF" strokeWidth="1.5" />
+          <circle cx="16" cy="76" r="5" fill="#0F2747" stroke="#FFFFFF" strokeWidth="1.5" />
         </g>
-
-        {/* Staff 2 with clipboard */}
-        <g transform="translate(174,198)">
-          <circle cx="18" cy="14" r="10" fill="#FDE68A" stroke="#334155" strokeWidth="2" />
-          <path d="M8 12 C10 2, 26 2, 28 12 Z" fill="#FFCA20" stroke="#334155" strokeWidth="1.5" />
-          <rect x="8" y="25" width="20" height="34" rx="6" fill="#16A34A" stroke="#14532D" strokeWidth="1.8" />
-          <rect x="2" y="34" width="14" height="18" rx="1.5" fill="#FFFFFF" stroke="#475569" strokeWidth="1.5" />
-          <line x1="12" y1="59" x2="12" y2="88" stroke="#1E293B" strokeWidth="7" strokeLinecap="round" />
-          <line x1="24" y1="59" x2="24" y2="88" stroke="#1E293B" strokeWidth="7" strokeLinecap="round" />
-        </g>
-
-        {/* Cardboard box on ground */}
-        <rect x="128" y="274" width="32" height="22" rx="2" fill="#D97706" stroke="#78350F" strokeWidth="1.8" />
-        <line x1="128" y1="281" x2="160" y2="281" stroke="#FEF3C7" strokeWidth="1.5" />
       </svg>
     </div>
   );
@@ -541,7 +498,6 @@ export default function LandingPage({ onNavigateToLogin }) {
   const [ratePerUnit, setRatePerUnit] = useState('14');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
-  // Office / 24-Hour Quick Scrap Booking Card state
   const [bookingCategory, setBookingCategory] = useState('A4 Papers & Documents');
   const [bookingWeight, setBookingWeight] = useState('25 kg');
   const [bookingLocation, setBookingLocation] = useState('');
@@ -578,6 +534,17 @@ export default function LandingPage({ onNavigateToLogin }) {
           0% { transform: translateX(0%); }
           100% { transform: translateX(-50%); }
         }
+        @keyframes sfVanTravel {
+          0% { transform: translateX(26px); }
+          100% { transform: translateX(318px); }
+        }
+        @keyframes sfLinearDash {
+          to { stroke-dashoffset: -48; }
+        }
+        @keyframes sfLoopRotate {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
         @keyframes sfSocialPopOneByOne {
           0% { opacity: 0; transform: translateY(10px) scale(0.85); }
           18% { opacity: 1; transform: translateY(-2px) scale(1.06); }
@@ -593,6 +560,16 @@ export default function LandingPage({ onNavigateToLogin }) {
         }
         .sf-linear-marquee:hover {
           animation-play-state: paused;
+        }
+        .sf-van-travel {
+          animation: sfVanTravel 4.8s linear infinite;
+        }
+        .sf-linear-dash {
+          animation: sfLinearDash 1.8s linear infinite;
+        }
+        .sf-loop-rotate {
+          transform-origin: 295px 72px;
+          animation: sfLoopRotate 18s linear infinite;
         }
         .sf-yellow-banner-img {
           filter: brightness(1.04) contrast(1.04) saturate(1.22) sepia(0.24) hue-rotate(-10deg);
@@ -654,11 +631,11 @@ export default function LandingPage({ onNavigateToLogin }) {
       </header>
 
       <main className="flex-1">
-        {/* Redesigned Hero Section */}
+        {/* Hero Section */}
         <section className="relative overflow-hidden bg-gradient-to-br from-[#FFFDF7] via-[#FFF9EB] to-[#FFFDF7]">
           <div className="max-w-7xl mx-auto px-6 py-12 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
             {/* Left Side: Brand Graphic + Headline + CTAs */}
-            <div className="lg:col-span-6 relative py-6 md:py-10 flex flex-col items-center text-center">
+            <div className="lg:col-span-6 relative py-6 md:py-8 flex flex-col items-center text-center">
               <HeroScrapDoodles />
 
               <div className="relative z-10 flex flex-col items-center space-y-3.5 max-w-lg">
@@ -680,7 +657,6 @@ export default function LandingPage({ onNavigateToLogin }) {
                   COLLECT · SORT · RECYCLE
                 </div>
 
-                {/* Trust badges */}
                 <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1 text-xs sm:text-sm font-bold text-neutral-800">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="text-emerald-700 text-base">⚖</span> Exact weight
@@ -693,7 +669,6 @@ export default function LandingPage({ onNavigateToLogin }) {
                   </span>
                 </div>
 
-                {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3 w-full">
                   <a
                     href={buildWhatsAppUrl('Hi SCRAPFLOW, we want to set up twice-a-week scrap collection for our IT/corporate office.')}
@@ -719,26 +694,30 @@ export default function LandingPage({ onNavigateToLogin }) {
               </div>
             </div>
 
-            {/* Right Side: Office Pickup Illustration + Floating Schedule Card */}
-            <div className="lg:col-span-6 relative pb-16 sm:pb-8 lg:pb-0">
-              <OfficePickupScene />
+            {/* Right Side: Linear Pickup Van Animation + Office Scrap Schedule Card */}
+            <div className="lg:col-span-6 space-y-5">
+              <OfficePickupAnimationCard />
 
-              {/* Floating Office Scrap Schedule Card */}
-              <div className="sm:absolute sm:right-2 lg:-right-2 sm:bottom-4 lg:bottom-6 mt-4 sm:mt-0 w-full sm:w-72 rounded-2xl bg-white/95 backdrop-blur border border-amber-200 shadow-2xl p-5 space-y-3">
-                <div className="flex items-center gap-2 pb-2 border-b border-amber-100">
-                  <span className="text-base">📅</span>
-                  <h2 className="text-sm font-black text-neutral-900">Office Scrap Schedule</h2>
+              <div className="rounded-3xl bg-white/95 backdrop-blur border border-amber-200 shadow-xl p-5 sm:p-6 space-y-3.5">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-amber-100">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base">📅</span>
+                    <h2 className="text-base font-black text-neutral-900">Office Scrap Schedule</h2>
+                  </div>
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
+                    2× / Week
+                  </span>
                 </div>
 
-                <div className="space-y-2.5 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-0.5">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
                       Primary Scrap:
                     </label>
                     <select
                       value={bookingCategory}
                       onChange={(e) => setBookingCategory(e.target.value)}
-                      className="w-full rounded-lg border border-amber-200 bg-[#FFFDF7] px-2.5 py-1.5 text-xs font-bold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                      className="w-full rounded-xl border border-amber-200 bg-[#FFFDF7] px-3 py-2 text-xs font-bold text-neutral-900 focus:outline-none focus:border-neutral-900"
                     >
                       {WASTE_CATALOG.map((item) => (
                         <option key={item.id} value={item.name}>
@@ -748,46 +727,54 @@ export default function LandingPage({ onNavigateToLogin }) {
                     </select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-0.5">
-                        Approx Volume:
-                      </label>
-                      <input
-                        type="text"
-                        value={bookingWeight}
-                        onChange={(e) => setBookingWeight(e.target.value)}
-                        placeholder="25 kg"
-                        className="w-full rounded-lg border border-amber-200 bg-[#FFFDF7] px-2.5 py-1.5 text-xs font-bold text-neutral-900 focus:outline-none focus:border-neutral-900"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-0.5">
-                        Schedule:
-                      </label>
-                      <select
-                        value={bookingSlot}
-                        onChange={(e) => setBookingSlot(e.target.value)}
-                        className="w-full rounded-lg border border-amber-200 bg-[#FFFDF7] px-2 py-1.5 text-xs font-bold text-neutral-900 focus:outline-none focus:border-neutral-900"
-                      >
-                        <option value="Twice-a-Week Fixed Schedule">Twice-a-Week</option>
-                        <option value="Morning Shift (8 AM – 12 PM)">Morning</option>
-                        <option value="Afternoon Shift (12 PM – 4 PM)">Afternoon</option>
-                        <option value="Evening Shift (4 PM – 8 PM)">Evening</option>
-                      </select>
-                    </div>
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                      Approx Volume:
+                    </label>
+                    <input
+                      type="text"
+                      value={bookingWeight}
+                      onChange={(e) => setBookingWeight(e.target.value)}
+                      placeholder="25 kg"
+                      className="w-full rounded-xl border border-amber-200 bg-[#FFFDF7] px-3 py-2 text-xs font-bold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
+                      Schedule:
+                    </label>
+                    <select
+                      value={bookingSlot}
+                      onChange={(e) => setBookingSlot(e.target.value)}
+                      className="w-full rounded-xl border border-amber-200 bg-[#FFFDF7] px-3 py-2 text-xs font-bold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                    >
+                      <option value="Twice-a-Week Fixed Schedule">Twice-a-Week</option>
+                      <option value="Morning Shift (8 AM – 12 PM)">Morning</option>
+                      <option value="Afternoon Shift (12 PM – 4 PM)">Afternoon</option>
+                      <option value="Evening Shift (4 PM – 8 PM)">Evening</option>
+                    </select>
                   </div>
                 </div>
 
-                <a
-                  href={buildWhatsAppUrl(quickBookingWhatsAppMessage)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-2.5 rounded-xl bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-xs transition shadow-xs flex items-center justify-center gap-1.5"
-                >
-                  <ChatBubbleIcon className="w-3.5 h-3.5" />
-                  <span>Chat with Us</span>
-                </a>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                  <input
+                    type="text"
+                    value={bookingLocation}
+                    onChange={(e) => setBookingLocation(e.target.value)}
+                    placeholder="IT Park / Office area (optional)"
+                    className="sm:flex-1 rounded-xl border border-amber-200 bg-[#FFFDF7] px-3.5 py-2.5 text-xs font-semibold text-neutral-900 focus:outline-none focus:border-neutral-900"
+                  />
+                  <a
+                    href={buildWhatsAppUrl(quickBookingWhatsAppMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-2.5 rounded-xl bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-xs sm:text-sm transition shadow-xs flex items-center justify-center gap-1.5 whitespace-nowrap"
+                  >
+                    <ChatBubbleIcon className="w-4 h-4" />
+                    <span>Chat with Us</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
