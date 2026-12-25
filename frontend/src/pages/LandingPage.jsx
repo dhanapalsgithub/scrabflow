@@ -119,7 +119,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How can I contact SCRAPFLOW?',
-    a: `You can contact our customer support by phone, WhatsApp (${WHATSAPP_DISPLAY}), or email at ${CONTACT_EMAIL}.`,
+    a: `You can contact our customer support by phone, Chat (${WHATSAPP_DISPLAY}), or email at ${CONTACT_EMAIL}.`,
   },
 ];
 
@@ -454,9 +454,9 @@ export default function LandingPage({ onNavigateToLogin }) {
                   href={buildWhatsAppUrl('Hi SCRAPFLOW, we want to set up twice-a-week scrap collection for our IT/corporate office.')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-base text-center transition shadow-md"
+                  className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-base text-center transition shadow-md"
                 >
-                  WhatsApp: {WHATSAPP_DISPLAY}
+                  Chat: {WHATSAPP_DISPLAY}
                 </a>
                 <button
                   type="button"
@@ -633,9 +633,9 @@ export default function LandingPage({ onNavigateToLogin }) {
                     href={buildWhatsAppUrl(quickBookingWhatsAppMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm transition shadow-xs flex items-center justify-center gap-2"
+                    className="w-full py-3.5 rounded-2xl bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-sm transition shadow-xs flex items-center justify-center gap-2"
                   >
-                    WhatsApp Us: {WHATSAPP_DISPLAY} →
+                    Chat with Us: {WHATSAPP_DISPLAY} →
                   </a>
                   <button
                     type="button"
@@ -719,9 +719,9 @@ export default function LandingPage({ onNavigateToLogin }) {
               href={buildWhatsAppUrl('Hi SCRAPFLOW, we want to book our twice-a-week fixed office scrap collection schedule.')}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-xs sm:text-sm whitespace-nowrap transition shadow-md"
+              className="px-6 py-3.5 rounded-full bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-xs sm:text-sm whitespace-nowrap transition shadow-md"
             >
-              Schedule via WhatsApp →
+              Schedule via Chat →
             </a>
           </div>
 
@@ -776,7 +776,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               </div>
 
               <p className="text-base md:text-lg text-neutral-900/90 max-w-xl leading-relaxed font-medium">
-                Message us on WhatsApp to set up your office&apos;s twice-a-week collection schedule or manage pickups through the Scrapflow dashboard.
+                Chat with us to set up your office&apos;s twice-a-week collection schedule or manage pickups through the Scrapflow dashboard.
               </p>
 
               <div className="pt-1 flex flex-wrap items-center gap-3">
@@ -784,9 +784,9 @@ export default function LandingPage({ onNavigateToLogin }) {
                   href={buildWhatsAppUrl('Hi SCRAPFLOW, we would like to set up our office scrap collection schedule.')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-7 py-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm md:text-base transition shadow-md"
+                  className="px-7 py-3.5 rounded-full bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-950 border border-neutral-900/20 font-bold text-sm md:text-base transition shadow-md"
                 >
-                  WhatsApp: {WHATSAPP_DISPLAY}
+                  Chat: {WHATSAPP_DISPLAY}
                 </a>
                 <button
                   type="button"
@@ -869,7 +869,7 @@ export default function LandingPage({ onNavigateToLogin }) {
               <div>
                 <h3 className="text-lg sm:text-xl font-black">Ready to set up office collection?</h3>
                 <p className="text-xs sm:text-sm text-amber-100 mt-1">
-                  WhatsApp: <strong>{WHATSAPP_DISPLAY}</strong> • Email:{' '}
+                  Chat: <strong>{WHATSAPP_DISPLAY}</strong> • Email:{' '}
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
                     className="underline font-bold text-[#FFCA20] hover:text-amber-200"
@@ -889,9 +889,9 @@ export default function LandingPage({ onNavigateToLogin }) {
                   href={buildWhatsAppUrl('Hi SCRAPFLOW support, we want to schedule office scrap collection.')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 sm:flex-initial px-5 py-3 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-xs sm:text-sm text-center transition whitespace-nowrap"
+                  className="flex-1 sm:flex-initial px-5 py-3 rounded-full bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-950 font-black text-xs sm:text-sm text-center transition whitespace-nowrap"
                 >
-                  WhatsApp Support →
+                  Chat Support →
                 </a>
               </div>
             </div>
@@ -924,9 +924,9 @@ export default function LandingPage({ onNavigateToLogin }) {
                 href={buildWhatsAppUrl('Hi SCRAPFLOW, I want to contact customer support.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-emerald-700 hover:text-emerald-800 transition"
+                className="font-bold text-amber-700 hover:text-amber-800 transition"
               >
-                WhatsApp: {WHATSAPP_DISPLAY}
+                Chat: {WHATSAPP_DISPLAY}
               </a>
               <span className="text-neutral-300">|</span>
               <a
@@ -951,16 +951,16 @@ export default function LandingPage({ onNavigateToLogin }) {
         </div>
       </footer>
 
-      {/* Floating WhatsApp Button */}
+      {/* Floating Chat Button */}
       <a
         href={buildWhatsAppUrl('Hi SCRAPFLOW, we want to book office scrap collection.')}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-xs sm:text-sm shadow-xl flex items-center gap-2 transition"
+        aria-label="Chat with us"
+        className="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-xs sm:text-sm shadow-xl flex items-center gap-2 transition"
       >
-        <span className="h-2.5 w-2.5 rounded-full bg-white animate-pulse"></span>
-        WhatsApp • 93603 80276
+        <span className="h-2.5 w-2.5 rounded-full bg-neutral-900 animate-pulse"></span>
+        Chat • 93603 80276
       </a>
 
       {/* Value Your Waste Calculator Modal */}
@@ -1077,9 +1077,9 @@ export default function LandingPage({ onNavigateToLogin }) {
                 href={buildWhatsAppUrl(calculatorWhatsAppMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:flex-1 py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black text-sm text-center transition"
+                className="w-full sm:flex-1 py-3.5 px-5 rounded-2xl bg-[#FFCA20] hover:bg-[#f5be0f] text-neutral-900 font-black text-sm text-center transition"
               >
-                Send on WhatsApp
+                Send via Chat
               </a>
               <button
                 type="button"
