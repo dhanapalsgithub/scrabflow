@@ -400,15 +400,14 @@ function YellowSocialIconsSequence({ variant = 'footer' }) {
             target="_blank"
             rel="noopener noreferrer"
             style={{ animationDelay: `${idx * 220}ms` }}
-            className={`sf-social-one-by-one inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-extrabold text-xs transition-all duration-300 ${
-              variant === 'dark'
+            className={`sf-social-one-by-one inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-extrabold text-xs transition-all duration-300 ${variant === 'dark'
                 ? isCurrent
                   ? 'bg-[#FFCA20] text-neutral-950 scale-105 shadow-md shadow-amber-400/30 ring-2 ring-amber-200'
                   : 'bg-[#FFCA20]/90 hover:bg-[#FFCA20] text-neutral-950'
                 : isCurrent
                   ? 'bg-[#FFCA20] text-neutral-950 scale-105 shadow-md shadow-amber-300/50 ring-2 ring-amber-400'
                   : 'bg-[#FFF3C4] hover:bg-[#FFCA20] border border-amber-400 text-neutral-900'
-            }`}
+              }`}
           >
             <span className="h-5 w-5 rounded-full bg-neutral-950 text-[#FFCA20] flex items-center justify-center text-[10px] font-black leading-none">
               {social.badge}
@@ -606,11 +605,11 @@ export default function LandingPage({ onNavigateToLogin }) {
             <img
               src="/logo12.png"
               alt="Scrapflow — Under Sunbrook Private Limited"
-              className="h-10 w-10 rounded-full object-contain  p-3shadow-2xs"
+              className="h-12 w-12 rounded-full object-contain shadow-2xs"
               onError={(e) => (e.currentTarget.style.display = 'none')}
             />
             <span className="text-xl sm:text-2xl font-black tracking-tight text-neutral-900">
-              SCRAP<span className="text-neutral-900">FLOW</span>
+              SCRAP<span className="text-[#EAB308]">FLOW</span>
             </span>
           </div>
 
@@ -960,11 +959,10 @@ export default function LandingPage({ onNavigateToLogin }) {
               return (
                 <div
                   key={item.q}
-                  className={`rounded-2xl border transition ${
-                    isOpen
+                  className={`rounded-2xl border transition ${isOpen
                       ? 'border-amber-400 bg-[#FFF9E6] shadow-xs'
                       : 'border-amber-200/80 bg-[#FFFDF5] hover:border-amber-300'
-                  }`}
+                    }`}
                 >
                   <button
                     type="button"
@@ -977,11 +975,10 @@ export default function LandingPage({ onNavigateToLogin }) {
                       {item.q}
                     </span>
                     <span
-                      className={`h-7 w-7 rounded-full flex items-center justify-center shrink-0 font-black text-sm transition ${
-                        isOpen
+                      className={`h-7 w-7 rounded-full flex items-center justify-center shrink-0 font-black text-sm transition ${isOpen
                           ? 'bg-neutral-900 text-[#FFCA20] rotate-45'
                           : 'bg-[#FFCA20]/50 text-neutral-900'
-                      }`}
+                        }`}
                     >
                       +
                     </span>
