@@ -606,7 +606,7 @@ export default function LandingPage({ onNavigateToLogin }) {
             <img
               src="/logo12.png"
               alt="Scrapflow — Under Sunbrook Private Limited"
-              className="h-25 w-25 rounded-full object-contain  p-1 shadow-2xs"
+              className="h-15 w-15 rounded-full object-contain  p-1 shadow-2xs"
               onError={(e) => (e.currentTarget.style.display = 'none')}
             />
             <span className="text-xl sm:text-2xl font-black tracking-tight text-neutral-900">
