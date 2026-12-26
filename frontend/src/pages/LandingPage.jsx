@@ -604,7 +604,7 @@ export default function LandingPage({ onNavigateToLogin }) {
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img
-              src="/logo3.png"
+              src="/logo12.png"
               alt="Scrapflow — Under Sunbrook Private Limited"
               className="h-10 w-10 rounded-full object-contain bg-[#FFCA20] p-1 shadow-2xs"
               onError={(e) => (e.currentTarget.style.display = 'none')}
