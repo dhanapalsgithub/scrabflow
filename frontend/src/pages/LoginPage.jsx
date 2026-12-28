@@ -142,7 +142,7 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
             className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-3xl bg-[#FFCA20] p-2 shadow-xl transition hover:scale-105 cursor-pointer"
           >
             <img
-              src="/logo11.png"
+              src="/logo15.png"
               alt="SCRAPFLOW Logo"
               className="h-full w-full object-contain"
             />

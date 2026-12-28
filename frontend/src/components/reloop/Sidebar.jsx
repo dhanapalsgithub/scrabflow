@@ -6,8 +6,8 @@ export const Logo = ({ dark = true }) => (
   <div className="flex items-center gap-3">
     <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-900 p-1">
       <img
-        src="/logo11.png"
-        alt="SCRAPFLOW Logo"
+        src="/logo15.png"
+        alt=""
         className="h-full w-full object-contain"
       />
     </div>
