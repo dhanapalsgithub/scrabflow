@@ -3,25 +3,25 @@
   "name": "SCRAPFLOW — ReLoop Pickup & Hub Portal",
   "icons": [
     {
-      "src": "/logo11.png",
+      "src": "/logo15.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/logo11.png",
+      "src": "/logo15.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/logo11.png",
+      "src": "/logo15.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/logo11.png",
+      "src": "/logo15.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
