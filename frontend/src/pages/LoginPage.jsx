@@ -421,7 +421,7 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
             data-testid="card-header-logo-btn"
             className="inline-flex items-center gap-2 text-xs font-black tracking-tight text-neutral-700 hover:text-neutral-900 cursor-pointer lg:hidden"
           >
-            <img src="/logo11.png" alt="SCRAPFLOW" className="h-5 w-5 object-contain" />
+            <img src="/logo15.png" alt="SCRAPFLOW" className="h-5 w-5 object-contain" />
             <span>
               SCRAP<span className="text-[#EAB308]">FLOW</span>
             </span>
@@ -439,9 +439,9 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
               onClick={goHome}
               data-testid="login-form-logo-btn"
               title="Back to Landing Page"
-              className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-[#FFCA20] p-1.5 shadow-sm transition hover:scale-105 cursor-pointer"
+              className="flex h-9.5 w-11.5 items-center justify-center overflow-hidden rounded-full  p-1.5 shadow-sm transition hover:scale-55 cursor-pointer"
             >
-              <img src="/logo11.png" alt="SCRAPFLOW Logo" className="h-full w-full object-contain" />
+              <img src="/logo15.png" alt="SCRAPFLOW Logo" className=" " />
             </button>
             <h2 className="mt-4 text-2xl font-black tracking-tight text-neutral-900">
               {isAdminDirect ? "Admin Sign in to " : "Sign in to "}
