@@ -144,7 +144,7 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
             <img
               src="/logo15.png"
               alt="SCRAPFLOW Logo"
-              className="h-full w-full object-contain bg-white"
+              className="h-full w-full object-contain bg-[#183B6B]"
             />
           </button>
 
