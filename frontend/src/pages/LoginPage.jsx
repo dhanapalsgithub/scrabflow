@@ -132,7 +132,7 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
         data-testid="welcome-splash"
         className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#183B6B] px-6 text-center"
       >
-        <div className="pointer-events-none absolute h-96 w-96 animate-pulse rounded-full bg-[#FFCA20]/20 blur-3xl" />
+        <div className="pointer-events-none absolute h-96 w-96 animate-pulse rounded-full bg-[#183B6B]/20 blur-3xl" />
 
         <div className="relative flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
           <button
