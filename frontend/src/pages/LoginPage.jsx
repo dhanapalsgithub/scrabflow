@@ -144,7 +144,7 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
             <img
               src="/logo15.png"
               alt="SCRAPFLOW Logo"
-              className="h-full w-full object-contain"
+              className="h-full w-full object-contain bg-white"
             />
           </button>
 
@@ -421,7 +421,7 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
             data-testid="card-header-logo-btn"
             className="inline-flex items-center gap-2 text-xs font-black tracking-tight text-neutral-700 hover:text-neutral-900 cursor-pointer lg:hidden"
           >
-            <img src="/logo15.png" alt="SCRAPFLOW" className="h-5 w-5 object-contain" />
+            <img src="/logo15.png" alt="SCRAPFLOW" className="h-15 w-15 object-contain" />
             <span>
               SCRAP<span className="text-[#EAB308]">FLOW</span>
             </span>
