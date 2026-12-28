@@ -128,41 +128,41 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
 
   if (welcomeScreen) {
     return (
-      <div
-        data-testid="welcome-splash"
-        className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#183B6B] px-6 text-center"
-      >
-        <div className="pointer-events-none absolute h-96 w-96 animate-pulse rounded-full bg-[#183B6B]/20 blur-3xl" />
+   <div
+  data-testid="welcome-splash"
+  className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#183B6B] px-6 text-center"
+>
+  <div className="pointer-events-none absolute h-96 w-96 animate-pulse rounded-full bg-[#FFCA20]/20 blur-3xl" />
 
-        <div className="relative flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
-          <button
-            type="button"
-            onClick={goHome}
-            title="Go to Home"
-            className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-3xl bg-[#FFCA20] p-2 shadow-xl transition hover:scale-105 cursor-pointer"
-          >
-            <img
-              src="/logo15.png"
-              alt="SCRAPFLOW Logo"
-              className="h-full w-full object-contain bg-[#183B6B]"
-            />
-          </button>
+  <div className="relative flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
+    <button
+      type="button"
+      onClick={goHome}
+      title="Go to Home"
+      className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-3xl transition hover:scale-105 cursor-pointer"
+    >
+      <img
+        src="/logo15.png"
+        alt="SCRAPFLOW Logo"
+        className="h-full w-full object-contain"
+      />
+    </button>
 
-          <h1 className="mt-8 text-3xl font-black tracking-tight text-white sm:text-5xl">
-            Welcome to SCRAP<span className="text-[#FFCA20]">FLOW</span>
-          </h1>
-          <p className="mt-3 text-sm font-medium text-blue-100/85 sm:text-base">
-            Setting up your ScrapFlow workspace...
-          </p>
+    <h1 className="mt-8 text-3xl font-black tracking-tight text-white sm:text-5xl">
+      Welcome to SCRAP<span className="text-[#FFCA20]">FLOW</span>
+    </h1>
+    <p className="mt-3 text-sm font-medium text-blue-100/85 sm:text-base">
+      Setting up your ScrapFlow workspace...
+    </p>
 
-          <div className="mt-8 flex items-center gap-2 text-[#FFCA20]">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span className="font-mono text-xs font-bold uppercase tracking-widest">
-              Loading Dashboard
-            </span>
-          </div>
-        </div>
-      </div>
+    <div className="mt-8 flex items-center gap-2 text-[#FFCA20]">
+      <Loader2 className="h-5 w-5 animate-spin" />
+      <span className="font-mono text-xs font-bold uppercase tracking-widest">
+        Loading Dashboard
+      </span>
+    </div>
+  </div>
+</div>
     );
   }
 
