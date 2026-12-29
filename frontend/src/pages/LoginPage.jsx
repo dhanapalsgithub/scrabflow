@@ -128,41 +128,41 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
 
   if (welcomeScreen) {
     return (
-   <div
-  data-testid="welcome-splash"
-  className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#183B6B] px-6 text-center"
->
-  <div className="pointer-events-none absolute h-96 w-96 animate-pulse rounded-full bg-[#FFCA20]/20 blur-3xl" />
+      <div
+        data-testid="welcome-splash"
+        className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#183B6B] px-6 text-center"
+      >
+        <div className="pointer-events-none absolute h-96 w-96 animate-pulse rounded-full bg-[#FFCA20]/20 blur-3xl" />
 
-  <div className="relative flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
-    <button
-      type="button"
-      onClick={goHome}
-      title="Go to Home"
-      className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-3xl transition hover:scale-105 cursor-pointer"
-    >
-      <img
-        src="/logo15.png"
-        alt="SCRAPFLOW Logo"
-        className="h-full w-full object-contain"
-      />
-    </button>
+        <div className="relative flex flex-col items-center animate-in fade-in zoom-in-95 duration-500">
+          <button
+            type="button"
+            onClick={goHome}
+            title="Go to Home"
+            className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-3xl transition hover:scale-105 cursor-pointer"
+          >
+            <img
+              src="/logo15.png"
+              alt="SCRAPFLOW Logo"
+              className="h-full w-full object-contain"
+            />
+          </button>
 
-    <h1 className="mt-8 text-3xl font-black tracking-tight text-white sm:text-5xl">
-      Welcome to SCRAP<span className="text-[#FFCA20]">FLOW</span>
-    </h1>
-    <p className="mt-3 text-sm font-medium text-blue-100/85 sm:text-base">
-      Setting up your ScrapFlow workspace...
-    </p>
+          <h1 className="mt-8 text-3xl font-black tracking-tight text-white sm:text-5xl">
+            Welcome to SCRAP<span className="text-[#FFCA20]">FLOW</span>
+          </h1>
+          <p className="mt-3 text-sm font-medium text-blue-100/85 sm:text-base">
+            Setting up your ScrapFlow workspace...
+          </p>
 
-    <div className="mt-8 flex items-center gap-2 text-[#FFCA20]">
-      <Loader2 className="h-5 w-5 animate-spin" />
-      <span className="font-mono text-xs font-bold uppercase tracking-widest">
-        Loading Dashboard
-      </span>
-    </div>
-  </div>
-</div>
+          <div className="mt-8 flex items-center gap-2 text-[#FFCA20]">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            <span className="font-mono text-xs font-bold uppercase tracking-widest">
+              Loading Dashboard
+            </span>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -414,18 +414,6 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
             <Home className="h-3.5 w-3.5 text-[#EAB308]" />
             Home
           </button>
-
-          <button
-            type="button"
-            onClick={goHome}
-            data-testid="card-header-logo-btn"
-            className="inline-flex items-center gap-2 text-xs font-black tracking-tight text-neutral-700 hover:text-neutral-900 cursor-pointer lg:hidden"
-          >
-            <img src="/logo15.png" alt="SCRAPFLOW" className="h-15 w-15 object-contain" />
-            <span>
-              SCRAP<span className="text-[#EAB308]">FLOW</span>
-            </span>
-          </button>
         </div>
 
         <form
@@ -439,9 +427,13 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
               onClick={goHome}
               data-testid="login-form-logo-btn"
               title="Back to Landing Page"
-              className="flex h-9.5 w-11.5 items-center justify-center overflow-hidden rounded-full  p-1.5 shadow-sm transition hover:scale-55 cursor-pointer"
+              className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-neutral-100 bg-white p-2 shadow-sm transition hover:scale-105 cursor-pointer"
             >
-              <img src="/logo15.png" alt="SCRAPFLOW Logo" className=" " />
+              <img
+                src="/logo15.png"
+                alt="SCRAPFLOW Logo"
+                className="h-full w-full object-contain"
+              />
             </button>
             <h2 className="mt-4 text-2xl font-black tracking-tight text-neutral-900">
               {isAdminDirect ? "Admin Sign in to " : "Sign in to "}
@@ -641,3 +633,4 @@ function PolicyModal({ title, icon: Icon, children }) {
     </Dialog>
   );
 }
+```[cite: 2]
