@@ -1178,7 +1178,7 @@ export default function LandingPage({ onNavigateToLogin }) {
             <div className="md:col-span-6">
               <div className="relative rounded-2xl overflow-hidden bg-[#FFFDF2] border-2 border-amber-400/80 shadow-xl">
                 <img
-                  src="/banner1.png"
+                  src="/banner1.jpeg"
                   alt="Scrapflow pickup partner and waste collection truck"
                   className="w-full h-56 sm:h-64 md:h-72 object-cover sf-yellow-banner-img block"
                 />
