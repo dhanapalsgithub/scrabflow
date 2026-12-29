@@ -633,4 +633,3 @@ function PolicyModal({ title, icon: Icon, children }) {
     </Dialog>
   );
 }
-```[cite: 2]
