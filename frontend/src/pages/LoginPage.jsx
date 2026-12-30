@@ -427,12 +427,12 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
               onClick={goHome}
               data-testid="login-form-logo-btn"
               title="Back to Landing Page"
-              className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-neutral-100 bg-white p-2 shadow-sm transition hover:scale-105 cursor-pointer"
+              className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-neutral-100 bg-white p-1 shadow-sm transition hover:scale-105 cursor-pointer"
             >
               <img
                 src="/logo15.png"
                 alt="SCRAPFLOW Logo"
-                className="h-full w-full object-contain"
+                className="h-full w-full scale-115 object-contain"
               />
             </button>
             <h2 className="mt-4 text-2xl font-black tracking-tight text-neutral-900">

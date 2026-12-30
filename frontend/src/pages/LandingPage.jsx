@@ -227,7 +227,7 @@ function ScrapflowOpeningIntro({ onComplete }) {
           <img
             src="/logo15.png"
             alt="Scrapflow logo"
-            className="h-8 w-auto object-contain rounded-md bg-[#FFFDF7] p-0.5"
+            className="h-14 w-auto object-contain rounded-md bg-[#FFFDF7] p-0.5"
             onError={(e) => (e.currentTarget.style.display = 'none')}
           />
           <span className="text-sm sm:text-base font-black tracking-tight">
