@@ -440,9 +440,10 @@ export default function LoginPage({ defaultRole = "public", lockRole = false }) 
               <button
                 type="button"
                 onClick={goHome}
-                className="font-black tracking-tight text-neutral-900 hover:opacity-80 cursor-pointer"
+                className="font-black tracking-tight hover:opacity-80 cursor-pointer"
               >
-                SCRAP<span className="text-[#EAB308]">FLOW</span>
+                <span className="text-[#183B6B]">SCRAP</span>
+                <span className="text-[#F59E0B]">FLOW</span>
               </button>
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
